@@ -1,0 +1,1784 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>每日健身记录</title>
+<style>
+  :root{
+    --bg:#0b0f14; --bg2:#0f141b; --card:#151b23; --card2:#1a212b; --line:#262f3a;
+    --txt:#eef2f6; --sub:#8a94a2; --muted:#5f6b78;
+    --accent:#ff7a45; --accent-d:#e85d2a; --lime:#a3e635; --sky:#38bdf8;
+    --danger:#f87171; --warn:#fbbf24; --chip:#1e2731;
+    --accent2:#a3e635;
+    --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px -12px rgba(0,0,0,.6);
+    --ring:0 0 0 3px rgba(255,122,69,.18);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"PingFang SC","Microsoft YaHei",sans-serif;
+    background:
+      radial-gradient(900px 500px at 100% -10%, rgba(255,122,69,.10), transparent 60%),
+      radial-gradient(700px 400px at -10% 0%, rgba(56,189,248,.07), transparent 55%),
+      var(--bg);
+    background-attachment:fixed;
+    color:var(--txt);padding-bottom:84px;-webkit-font-smoothing:antialiased;letter-spacing:.1px}
+  header{position:sticky;top:0;z-index:20;background:rgba(11,15,20,.72);backdrop-filter:blur(14px) saturate(1.2);
+    border-bottom:1px solid var(--line);padding:15px 18px}
+  header .brand{display:flex;align-items:center;gap:10px}
+  header .logo{width:30px;height:30px;border-radius:9px;flex:0 0 auto;
+    background:linear-gradient(140deg,var(--accent),#ff9d6e);display:flex;align-items:center;justify-content:center;
+    font-size:16px;box-shadow:0 4px 12px -4px rgba(255,122,69,.6)}
+  header h1{margin:0;font-size:17px;font-weight:750;letter-spacing:.2px}
+  header .date{color:var(--sub);font-size:12px;margin-top:1px}
+  .wrap{max-width:640px;margin:0 auto;padding:16px}
+  .card{background:linear-gradient(180deg,var(--card),var(--bg2));border:1px solid var(--line);
+    border-radius:18px;padding:17px;margin-bottom:14px;box-shadow:var(--shadow)}
+  .card h2{margin:0 0 14px;font-size:14px;font-weight:700;letter-spacing:.3px;display:flex;align-items:center;gap:9px;
+    color:var(--txt)}
+  .card h2::before{content:"";width:3px;height:15px;border-radius:3px;
+    background:linear-gradient(180deg,var(--accent),#ff9d6e);flex:0 0 auto}
+  .card h2 .htag{margin-left:auto;font-weight:500}
+  .row{display:flex;gap:10px;flex-wrap:wrap}
+  label{font-size:12px;color:var(--sub);display:block;margin:0 0 4px}
+  .auto-hint{color:var(--accent);font-weight:600;margin-left:5px}
+  input,select,textarea{width:100%;background:var(--card2);border:1px solid var(--line);color:var(--txt);
+    border-radius:10px;padding:10px 12px;font-size:14px;outline:none}
+  input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:var(--ring)}
+  input::placeholder{color:var(--muted)}
+  .field{flex:1;min-width:90px}
+  .btn{border:none;border-radius:12px;padding:12px 16px;font-size:14px;font-weight:650;cursor:pointer;transition:transform .12s,box-shadow .2s,background .2s}
+  .btn-primary{background:linear-gradient(135deg,var(--accent),#ff9d6e);color:#fff;width:100%;
+    box-shadow:0 6px 18px -8px rgba(255,122,69,.8)}
+  .btn-primary:active{transform:scale(.98)}
+  .btn-ghost{background:var(--chip);color:var(--txt);border:1px solid var(--line)}
+  .btn-ghost:active{transform:scale(.98)}
+  .form-actions{display:flex;gap:10px}
+  .form-actions .btn-primary{flex:1;width:auto}
+  .form-actions .btn-ghost{flex:0 0 auto}
+  .btn-sm{padding:7px 12px;font-size:12px;border-radius:10px}
+  .btn-danger{background:transparent;color:var(--danger);border:1px solid var(--danger)}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+  .chip{background:var(--chip);border:1px solid var(--line);color:var(--sub);border-radius:20px;
+    padding:7px 15px;font-size:13px;font-weight:600;cursor:pointer;transition:.15s}
+  .chip.active{background:linear-gradient(135deg,var(--accent),#ff9d6e);color:#fff;border-color:transparent;
+    box-shadow:0 4px 12px -6px rgba(255,122,69,.7)}
+  .stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+  .stat{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:14px 8px;text-align:center}
+  .stat .n{font-size:22px;font-weight:800;color:var(--accent);font-variant-numeric:tabular-nums;letter-spacing:-.5px}
+  .stat .l{font-size:11px;color:var(--sub);margin-top:3px}
+  /* 个人档案页 */
+  .profile-hero{display:flex;align-items:center;gap:15px;padding:20px 20px;margin-bottom:16px;border-radius:18px;
+    background:linear-gradient(135deg,rgba(255,122,69,.22),rgba(163,230,53,.12));border:1px solid var(--line);box-shadow:var(--shadow)}
+  .profile-hero .avatar{width:58px;height:58px;border-radius:50%;flex:0 0 auto;display:flex;align-items:center;justify-content:center;
+    font-size:30px;background:linear-gradient(140deg,var(--accent),#ff9d6e);box-shadow:0 6px 16px -6px rgba(255,122,69,.7)}
+  .profile-hero .ph-txt{flex:1;min-width:0}
+  .nick-input{background:transparent;border:none;padding:0;font-size:19px;font-weight:800;color:var(--txt);letter-spacing:.3px}
+  .nick-input:focus{box-shadow:none;border:none}
+  .profile-hero .ph-sub{font-size:12px;color:var(--sub);margin-top:3px}
+  .metric-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .metric{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:14px 8px;text-align:center}
+  .metric .mv{font-size:21px;font-weight:800;color:var(--accent);font-variant-numeric:tabular-nums;letter-spacing:-.5px}
+  .metric .ml{font-size:11px;color:var(--sub);margin-top:3px;line-height:1.35}
+  .metric .mt{font-size:10px;margin-top:4px;font-weight:600}
+  .metric .mt.low{color:var(--sky)}.metric .mt.ok{color:var(--lime)}.metric .mt.high{color:var(--warn)}.metric .mt.over{color:var(--danger)}
+  .log-item{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:13px 14px;margin-bottom:9px;
+    transition:border-color .2s,transform .12s}
+  .log-item:hover{border-color:#33404d}
+  .log-item.editing{border-color:var(--accent);box-shadow:var(--ring)}
+  .log-item .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:10px}
+  .log-item .name{font-weight:700;font-size:14.5px}
+  .log-item .ops{display:flex;align-items:center;gap:10px;flex:0 0 auto}
+  .tag{font-size:11px;padding:3px 9px;border-radius:7px;background:var(--chip);color:var(--sub);font-weight:600}
+  .tag.ok-tag{background:rgba(163,230,53,.16);color:var(--lime)}
+  .tag.warn-tag{background:rgba(251,191,36,.18);color:var(--warn)}
+  .tag.strength{color:var(--accent)}
+  .tag.cardio{color:var(--sky)}
+  .log-item .detail{font-size:13px;color:var(--sub)}
+  .log-item .detail b{color:var(--lime)}
+  .log-item .detail .kcal{color:var(--accent);font-weight:600;white-space:nowrap}
+  .log-item .detail .kcal .est{font-size:10px;background:rgba(255,122,69,.18);color:var(--accent);padding:0 4px;border-radius:4px;font-weight:600;margin-left:2px}
+  .tag.kcal-tag{background:rgba(255,122,69,.16);color:var(--accent)}
+  .empty{text-align:center;color:var(--sub);font-size:13px;padding:22px 0}
+  .bars{display:flex;align-items:flex-end;gap:6px;height:120px;margin-top:8px}
+  .bar-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px}
+  .bar{width:100%;background:linear-gradient(180deg,var(--accent),var(--accent-d));border-radius:7px 7px 2px 2px;min-height:2px;transition:.3s}
+  .bar-col.today .bar{background:linear-gradient(180deg,var(--lime),#65a30d)}
+  .bar-lbl{font-size:10px;color:var(--sub)}
+  .tabbar{position:fixed;bottom:0;left:0;right:0;background:rgba(17,23,30,.86);backdrop-filter:blur(14px);
+    border-top:1px solid var(--line);display:flex;z-index:30}
+  .tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 0 14px;font-size:11px;font-weight:500;color:var(--muted);cursor:pointer;transition:color .18s;-webkit-tap-highlight-color:transparent}
+  .tab.active{color:var(--accent)}
+  .tab .ic{width:24px;height:24px;display:block;transition:transform .2s cubic-bezier(.34,1.56,.64,1)}
+  .tab:active .ic{transform:scale(.88)}
+  .tab.active .ic{transform:translateY(-1px) scale(1.04)}
+  .page{display:none}
+  .page.active{display:block;animation:fade .25s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+  .streak{display:flex;align-items:center;gap:12px;
+    background:linear-gradient(135deg,rgba(255,122,69,.16),rgba(163,230,53,.10));
+    border:1px solid var(--line);border-radius:16px;padding:15px 17px;margin-bottom:14px;box-shadow:var(--shadow)}
+  .streak .big{font-size:30px}
+  .streak .txt strong{font-size:23px;color:var(--accent);font-weight:800}
+  .streak .txt div{font-size:12px;color:var(--sub)}
+  .del{color:var(--danger);cursor:pointer;font-size:12px;font-weight:600}
+  .edit{color:var(--accent);cursor:pointer;font-size:12px;font-weight:600}
+  .edit:active,.del:active{opacity:.6}
+  .month-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+  .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+  .cal .d{aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:8px;
+    font-size:12px;background:var(--card2);color:var(--sub)}
+  .cal .d.done{background:var(--accent2);color:#fff;font-weight:600}
+  .cal .d.head{background:transparent;color:var(--sub);font-size:11px}
+  .toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:var(--accent2);color:#fff;
+    padding:10px 20px;border-radius:20px;font-size:13px;opacity:0;transition:.3s;z-index:50;pointer-events:none}
+  .toast.show{opacity:1}
+  /* 教程/动作库 */
+  .ex-card{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px}
+  .ex-card .name{font-size:15px;font-weight:600;display:flex;align-items:center;gap:8px}
+  .ex-card .lvl{font-size:10px;padding:2px 7px;border-radius:5px;background:var(--chip)}
+  .lvl.b{color:var(--accent2)} .lvl.i{color:var(--warn)} .lvl.a{color:var(--danger)}
+  .ex-card .muscle{font-size:12px;color:var(--sub);margin:4px 0 8px}
+  .ex-card .kf{display:flex;gap:8px;background:#0e1116;border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:10px;overflow-x:auto}
+  .ex-card .kf .frame{flex:0 0 auto;width:88px;text-align:center}
+  .ex-card .kf .frame svg{width:88px;height:96px;display:block;background:#11161d;border-radius:8px}
+  .ex-card .kf .frame .fl{font-size:10px;color:var(--sub);margin-top:4px}
+  .ex-card .illus{position:relative;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:10px;background:#0e1116}
+  .ex-card .illus img{display:block;width:100%;height:auto;max-height:260px;object-fit:cover}
+  .ex-card .illus .illus-tag{position:absolute;left:8px;top:8px;font-size:11px;color:#fff;background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.2);border-radius:999px;padding:2px 10px;backdrop-filter:blur(2px)}
+  .ex-card ul{margin:0 0 10px;padding-left:18px;font-size:13px;color:var(--txt);line-height:1.7}
+  .ex-card .acts{display:flex;gap:8px;flex-wrap:wrap}
+  .ex-card a.vbtn{text-decoration:none;background:#ff000015;color:#ff4d4f;border:1px solid #ff4d4f55;
+    border-radius:8px;padding:6px 12px;font-size:12px;font-weight:600;display:inline-flex;align-items:center;gap:5px}
+  .plan-tip{font-size:12px;color:var(--sub);background:var(--chip);border-radius:10px;padding:10px 12px;margin-bottom:12px;line-height:1.6}
+  /* 推荐 & 计划 */
+  .reco{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;margin-bottom:8px;background:var(--card2);border:1px solid var(--line)}
+  .reco.urgent{border-color:var(--danger);background:#ef444415}
+  .reco.ok{border-color:var(--accent2)}
+  .reco .em{font-size:22px}
+  .reco .info{flex:1}
+  .reco .info b{font-size:14px}
+  .reco .info div{font-size:12px;color:var(--sub);margin-top:2px}
+  .reco .go{background:var(--accent);color:#fff;border:none;border-radius:8px;padding:6px 12px;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap}
+  .plan-card{background:linear-gradient(135deg,#4f8cff18,#22c55e12);border:1px solid var(--accent);border-radius:14px;padding:16px;margin-bottom:14px}
+  .plan-card h3{margin:0 0 4px;font-size:16px}
+  .plan-card .psub{font-size:12px;color:var(--sub);margin-bottom:12px}
+  .plan-row{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px dashed var(--line);font-size:14px}
+  .plan-row:last-of-type{border-bottom:none}
+  .plan-row .pn{font-weight:600}
+  .plan-row .pv{font-size:12px;color:var(--accent);white-space:nowrap}
+  /* 数据洞察:饼图 + 折线 */
+  .insight-empty{text-align:center;color:var(--sub);font-size:13px;padding:24px 0}
+  .pie-wrap{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+  .pie-wrap svg{flex:0 0 auto}
+  .legend{flex:1;min-width:160px}
+  .legend .lg{display:flex;align-items:center;gap:8px;font-size:13px;padding:4px 0}
+  .legend .lg .dot{width:12px;height:12px;border-radius:3px;flex:0 0 auto}
+  .legend .lg .lname{flex:1}
+  .legend .lg .lval{color:var(--sub);font-size:12px}
+  .line-wrap{margin-top:4px}
+  .line-wrap svg{width:100%;height:auto;display:block}
+  .insight-note{font-size:12px;color:var(--sub);background:var(--chip);border-radius:10px;padding:10px 12px;margin-top:10px;line-height:1.6}
+  /* 云同步 */
+  .cloud-row{display:flex;gap:8px;margin-bottom:9px}
+  .cloud-row input{flex:1;min-width:0}
+  .mail-hint{font-size:12px;border-radius:9px;padding:8px 10px;margin:-3px 0 9px;line-height:1.5}
+  .mail-hint.warn{background:rgba(251,191,36,.14);color:var(--warn)}
+  .mail-hint.ok{background:rgba(163,230,53,.14);color:var(--lime)}
+  .mail-hint b{cursor:pointer;text-decoration:underline}
+  .seg{display:flex;gap:6px;background:var(--chip);border-radius:10px;padding:4px;margin-bottom:10px}
+  .seg-btn{flex:1;border:0;background:transparent;color:var(--sub);font-size:13px;padding:7px 0;border-radius:8px;cursor:pointer;transition:.15s}
+  .seg-btn.active{background:var(--accent);color:#fff;font-weight:600}
+  .auth-tab{margin-bottom:12px}
+  .auth-tab .seg-btn{padding:9px 0;font-size:14px}
+  .seg-label{font-size:12px;color:var(--sub);margin:2px 2px 6px}
+  /* 统计时间范围筛选 */
+  .range-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .range-label{font-size:13px;color:var(--sub);font-weight:600;white-space:nowrap}
+  .range-seg{flex:1;margin-bottom:0;min-width:200px}
+  .range-opt{flex:1;border:0;background:transparent;color:var(--sub);font-size:12px;padding:7px 0;border-radius:8px;cursor:pointer;transition:.15s;white-space:nowrap}
+  .range-opt.on{background:var(--accent);color:#fff;font-weight:600}
+  /* 体重变化统计 */
+  .wt-summary{display:flex;gap:10px;margin-bottom:12px}
+  .wt-cell{flex:1;background:var(--chip);border-radius:12px;padding:12px 8px;text-align:center}
+  .wt-cell .wv{font-size:20px;font-weight:700}
+  .wt-cell .wl{font-size:11px;color:var(--sub);margin-top:3px}
+  .wt-up{color:var(--warn)} .wt-down{color:var(--lime)} .wt-flat{color:var(--sub)}
+  .ai-input{width:100%;box-sizing:border-box;background:var(--chip);border:1px solid transparent;border-radius:10px;color:var(--txt);font-size:13px;padding:10px 12px;line-height:1.5;resize:vertical;font-family:inherit;margin-bottom:8px}
+  .ai-input:focus{outline:none;border-color:var(--accent)}
+  .ai-quick{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:2px}
+  .chip-btn{background:var(--chip);border:0;color:var(--sub);font-size:12px;padding:6px 10px;border-radius:8px;cursor:pointer;transition:.15s}
+  .chip-btn:hover,.chip-btn.on{background:var(--accent);color:#fff}
+  .ai-out{margin-top:12px;background:var(--chip);border-radius:10px;padding:12px 14px;font-size:13px;line-height:1.7;color:var(--txt);white-space:pre-wrap;word-break:break-word}
+  .ai-out.err{color:var(--warn)}
+  .cloud-status{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--sub);margin-bottom:10px}
+  .cloud-dot{width:8px;height:8px;border-radius:50%;background:var(--muted);flex:none}
+  .cloud-dot.on{background:var(--lime);box-shadow:0 0 0 3px rgba(163,230,53,.18)}
+  .cloud-dot.err{background:var(--danger)}
+  .cloud-user{font-weight:700;color:var(--txt)}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="width:18px;height:18px"><path d="M6.5 9v6M17.5 9v6"/><path d="M4 10.5v3M20 10.5v3"/><path d="M6.5 12h11"/></svg></div>
+    <div>
+      <h1>每日健身记录</h1>
+      <div class="date" id="todayLabel"></div>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <!-- 记录页 -->
+  <div class="page active" id="page-log">
+    <div class="streak">
+      <div class="big">🔥</div>
+      <div class="txt"><strong id="streakDays">0</strong> 天连续打卡
+        <div id="streakSub">今天还没记录,加油!</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>添加训练</h2>
+      <div class="chips" id="typeChips">
+        <div class="chip active" data-type="strength">力量</div>
+        <div class="chip" data-type="cardio">有氧</div>
+      </div>
+      <div style="margin-bottom:10px">
+        <label>训练日期</label>
+        <input type="date" id="inpDate" />
+      </div>
+      <div style="margin-bottom:10px">
+        <label>动作 / 项目</label>
+        <input id="inpName" placeholder="如:卧推 / 跑步 / 深蹲" list="nameList" />
+        <datalist id="nameList"></datalist>
+      </div>
+      <div id="strengthFields" class="row" style="margin-bottom:10px">
+        <div class="field"><label>组数</label><input type="number" id="inpSets" placeholder="3" min="0" /></div>
+        <div class="field"><label>次数/组</label><input type="number" id="inpReps" placeholder="12" min="0" /></div>
+        <div class="field"><label>重量(kg)</label><input type="number" id="inpWeight" placeholder="60" min="0" step="0.5" /></div>
+        <div class="field"><label>消耗(kcal)<span class="auto-hint" id="hintKcalS"></span></label><input type="number" id="inpKcalS" placeholder="自动估算" min="0" /></div>
+      </div>
+      <div id="cardioFields" class="row" style="margin-bottom:10px;display:none">
+        <div class="field"><label>时长(分钟)</label><input type="number" id="inpDuration" placeholder="30" min="0" /></div>
+        <div class="field"><label>距离(km)</label><input type="number" id="inpDistance" placeholder="5" min="0" step="0.1" /></div>
+        <div class="field"><label>消耗(kcal)<span class="auto-hint" id="hintKcal"></span></label><input type="number" id="inpKcal" placeholder="自动估算" min="0" /></div>
+      </div>
+      <div style="margin-bottom:12px">
+        <label>备注(可选)</label>
+        <input id="inpNote" placeholder="今天状态不错 / 力竭..." />
+      </div>
+      <div class="form-actions">
+        <button class="btn btn-primary" id="btnAdd">保存记录</button>
+        <button class="btn btn-ghost" id="btnCancel" style="display:none">取消</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>当日记录 <span id="dayCount" class="tag htag"></span><span id="dayKcal" class="tag htag kcal-tag" style="display:none"></span></h2>
+      <div id="dayList"></div>
+    </div>
+  </div>
+
+  <!-- 统计页 -->
+  <div class="page" id="page-stats">
+    <div class="card" id="rangeCard">
+      <div class="range-row">
+        <span class="range-label">统计范围</span>
+        <div class="seg range-seg" id="rangeSeg">
+          <button class="range-opt" data-range="7">近 7 天</button>
+          <button class="range-opt on" data-range="30">近 30 天</button>
+          <button class="range-opt" data-range="90">近 90 天</button>
+          <button class="range-opt" data-range="0">全部</button>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <h2 id="ovTitle">本周概览</h2>
+      <div class="stat-grid">
+        <div class="stat"><div class="n" id="stWorkouts">0</div><div class="l">训练次数</div></div>
+        <div class="stat"><div class="n" id="stDays">0</div><div class="l">训练天数</div></div>
+        <div class="stat"><div class="n" id="stVolume">0</div><div class="l">总容量(t)</div></div>
+        <div class="stat"><div class="n" id="stKcal">0</div><div class="l">消耗(kcal)</div></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>近 7 天训练次数</h2>
+      <div class="bars" id="weekBars"></div>
+    </div>
+    <div class="card">
+      <h2>体重变化 <span class="tag htag" id="wtRangeTag">近 30 天</span></h2>
+      <div id="wtBox"></div>
+      <div class="insight-note" id="wtNote" style="display:none"></div>
+    </div>
+    <div class="card">
+      <h2>部位训练分布 <span class="tag htag">近 30 天</span></h2>
+      <div id="pieBox"></div>
+      <div class="insight-note" id="pieNote" style="display:none"></div>
+    </div>
+    <div class="card">
+      <h2>力量容量增长 <span class="tag htag">近 8 周</span></h2>
+      <div id="lineBox"></div>
+      <div class="insight-note" id="lineNote" style="display:none"></div>
+    </div>
+  </div>
+
+  <!-- 日历页 -->
+  <div class="page" id="page-cal">
+    <div class="card">
+      <div class="month-head">
+        <button class="btn btn-ghost btn-sm" id="prevMonth">‹</button>
+        <h2 id="monthLabel" style="margin:0"></h2>
+        <button class="btn btn-ghost btn-sm" id="nextMonth">›</button>
+      </div>
+      <div class="cal" id="calGrid"></div>
+      <div class="empty" style="text-align:left;padding-top:12px">🟢 绿色 = 当天有训练记录</div>
+    </div>
+  </div>
+
+  <!-- 教程/动作库页 -->
+  <div class="page" id="page-guide">
+    <div class="card" id="recoCard">
+      <h2>智能推荐</h2>
+      <div id="recoBox"></div>
+    </div>
+
+    <div class="card" id="aiCard">
+      <h2>AI 教练 <span class="tag htag" id="aiTag">DeepSeek</span></h2>
+      <div class="plan-tip">结合你最近的训练记录和个人资料,生成个性化训练建议与卡路里点评。也可以直接问它任何健身/饮食问题。</div>
+      <textarea id="aiInput" class="ai-input" rows="2" placeholder="例如:帮我看看这周练得怎么样?/ 今天吃了两个鸡蛋一碗米饭,大概多少卡?/ 想增肌,给我排个计划"></textarea>
+      <div class="ai-quick" id="aiQuick">
+        <button class="chip-btn" data-q="根据我最近的训练记录,点评一下并给出下周的训练建议">📊 点评本周训练</button>
+        <button class="chip-btn" data-q="根据我的身高体重和目标,帮我规划今天的训练">🏋️ 今日计划</button>
+        <button class="chip-btn" data-q="给我一些适合我目标的饮食和卡路里建议">🍎 饮食建议</button>
+      </div>
+      <button class="btn btn-primary" id="btnAskAI" style="margin-top:8px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px;vertical-align:-3px;margin-right:5px"><path d="M12 2a2 2 0 0 1 2 2v1a7 7 0 0 1 5 6.7V15l1.5 2.5a1 1 0 0 1-.9 1.5H4.4a1 1 0 0 1-.9-1.5L5 15v-3.3A7 7 0 0 1 10 5V4a2 2 0 0 1 2-2z"/><path d="M9 20a3 3 0 0 0 6 0"/></svg>问 AI 教练</button>
+      <div id="aiOut" class="ai-out" style="display:none"></div>
+      <div class="plan-tip" id="aiSetupTip" style="display:none;margin-top:8px"></div>
+    </div>
+    <div class="card">
+      <h2>今天想练哪里?</h2>
+      <div class="plan-tip">选择目标部位查看动作教程,或一键生成一整套训练计划。点「加入今日训练」可把动作填进记录页。</div>
+      <div class="chips" id="muscleChips"></div>
+      <button class="btn btn-primary" id="btnGenPlan" style="margin-top:4px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px;vertical-align:-3px;margin-right:5px"><path d="M13 2 4.5 13.5H11l-1 8.5L19.5 10H13l0-8z"/></svg>生成本部位训练计划</button>
+    </div>
+    <div id="planBox"></div>
+    <div id="exList"></div>
+  </div>
+
+  <!-- 我的 / 个人档案页 -->
+  <div class="page" id="page-me">
+    <div class="profile-hero">
+      <div class="avatar" id="avatar">🏃</div>
+      <div class="ph-txt">
+        <input id="inpNick" class="nick-input" placeholder="点此设置昵称" maxlength="16" />
+        <div class="ph-sub" id="profileSub">完善身高体重,解锁 BMI 与基础代谢</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>云同步 <span class="tag htag" id="cloudTag">未登录</span></h2>
+      <div class="cloud-status"><span class="cloud-dot" id="cloudDot"></span><span id="cloudMsg">登录后,数据自动云端同步、跨设备可用</span></div>
+
+      <div id="cloudLogin">
+        <div class="seg auth-tab">
+          <button class="seg-btn active" id="tabLogin">登录</button>
+          <button class="seg-btn" id="tabSignup">注册</button>
+        </div>
+        <div class="cloud-row"><input type="email" id="inpEmail" placeholder="邮箱" autocomplete="username" /></div>
+        <div class="cloud-row" id="rowEmail2" style="display:none"><input type="email" id="inpEmail2" placeholder="再次输入邮箱(确认)" autocomplete="off" /></div>
+        <div id="mailHint" class="mail-hint" style="display:none"></div>
+        <div class="cloud-row"><input type="password" id="inpPwd" placeholder="密码(至少 6 位)" autocomplete="current-password" /></div>
+        <div id="signupExtra" style="display:none">
+          <div class="seg-label">验证方式</div>
+          <div class="seg" id="verifySeg">
+            <button class="seg-btn active" id="segInvite" data-v="invite">邀请码</button>
+            <button class="seg-btn" id="segEmail" data-v="email">邮箱验证</button>
+          </div>
+          <div class="cloud-row" id="rowInvite"><input type="text" id="inpInvite" placeholder="邀请码(向分享者索取)" autocomplete="off" /></div>
+        </div>
+        <div class="cloud-row">
+          <button class="btn btn-sm" id="btnLogin" style="flex:1;display:none">登录</button>
+          <button class="btn btn-sm" id="btnSignup" style="flex:1;display:none">注册</button>
+        </div>
+        <div class="plan-tip" id="loginTip">老用户直接「登录」;首次使用点「注册」创建账号。数据按账号隔离,朋友各自注册互不影响。</div>
+      </div>
+
+      <div id="cloudPanel" style="display:none">
+        <div class="cloud-status" style="margin-bottom:12px">已登录:<span class="cloud-user" id="cloudUser"></span></div>
+        <div class="cloud-row">
+          <button class="btn btn-sm" id="btnSync" style="flex:1">立即同步</button>
+          <button class="btn btn-ghost btn-sm" id="btnLogout" style="flex:1">退出登录</button>
+        </div>
+        <div class="plan-tip">改动会自动同步到云端;此设备也保留本地缓存,断网仍可查看。</div>
+      </div>
+
+      <div id="cloudConfig" style="margin-top:10px">
+        <div class="plan-tip" style="cursor:pointer" id="cfgToggle">⚙️ 高级:配置 Supabase 项目地址 / Key(点击展开)</div>
+        <div id="cfgBox" style="display:none;margin-top:8px">
+          <div class="cloud-row"><input type="text" id="inpSbUrl" placeholder="Supabase URL (https://xxx.supabase.co)" /></div>
+          <div class="cloud-row"><input type="text" id="inpSbKey" placeholder="Supabase anon key" /></div>
+          <div class="cloud-row"><button class="btn btn-sm" id="btnSaveCfg" style="flex:1">保存配置并连接</button></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>身体数据 <span class="tag htag">用于热量估算</span></h2>
+      <div class="row" style="margin-bottom:10px">
+        <div class="field"><label>身高(cm)</label><input type="number" id="inpHeight" min="0" step="0.5" placeholder="170" /></div>
+        <div class="field"><label>体重(kg)</label><input type="number" id="inpBodyW" min="0" step="0.5" placeholder="65" /></div>
+      </div>
+      <div class="row" style="margin-bottom:10px">
+        <div class="field"><label>年龄</label><input type="number" id="inpAge" min="0" step="1" placeholder="25" /></div>
+        <div class="field"><label>性别</label>
+          <select id="inpSex"><option value="f">女</option><option value="m">男</option></select>
+        </div>
+      </div>
+      <button class="btn btn-primary btn-sm" id="btnLogWeight" style="width:100%;margin-bottom:8px">📌 记录今日体重</button>
+      <div class="plan-tip" id="wtLogTip">点击后把当前体重存为一条历史记录(同一天会覆盖),可在「统计 → 体重变化」查看趋势。</div>
+      <div class="plan-tip">运动消耗只需<b style="color:var(--lime)">体重</b>即可估算;填了身高/年龄/性别后,可额外算出 BMI 和基础代谢(BMR),更懂你的身体状态。</div>
+    </div>
+
+    <div class="card" id="bodyMetricsCard" style="display:none">
+      <h2>身体指标</h2>
+      <div class="metric-grid">
+        <div class="metric"><div class="mv" id="mBmi">--</div><div class="ml">BMI</div><div class="mt" id="mBmiTag"></div></div>
+        <div class="metric"><div class="mv" id="mBmr">--</div><div class="ml">基础代谢 kcal/天</div></div>
+        <div class="metric"><div class="mv" id="mTdee">--</div><div class="ml">日均总消耗估算</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>健身目标</h2>
+      <div class="chips" id="goalChips">
+        <div class="chip" data-goal="lose">减脂</div>
+        <div class="chip" data-goal="gain">增肌</div>
+        <div class="chip" data-goal="keep">保持</div>
+        <div class="chip" data-goal="strong">增强体能</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>数据管理 <span class="tag htag" id="backupStat"></span></h2>
+      <div class="row">
+        <button class="btn btn-ghost btn-sm" id="btnExport" style="flex:1">导出完整备份</button>
+        <button class="btn btn-ghost btn-sm" id="btnImport" style="flex:1">导入备份</button>
+      </div>
+      <input type="file" id="fileImport" accept=".json" style="display:none" />
+      <div class="plan-tip" id="backupTip">数据仅存在本机浏览器,建议定期导出备份;换设备时导入即可无缝迁移(含训练记录 + 个人档案)。</div>
+    </div>
+  </div>
+</div>
+
+<div class="tabbar">
+  <div class="tab active" data-page="log">
+    <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L18.5 9.5a2.12 2.12 0 0 0-3-3L5 17v3z"/><path d="M13.5 6.5l3 3"/></svg>
+    记录</div>
+  <div class="tab" data-page="stats">
+    <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V4"/><path d="M4 20h16"/><rect x="7" y="12" width="3" height="5" rx="1"/><rect x="12.5" y="8.5" width="3" height="8.5" rx="1"/><rect x="18" y="5.5" width="3" height="11.5" rx="1"/></svg>
+    统计</div>
+  <div class="tab" data-page="cal">
+    <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 9.5h17"/><path d="M8 3.2v3.2M16 3.2v3.2"/></svg>
+    日历</div>
+  <div class="tab" data-page="guide">
+    <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 9v6M17.5 9v6"/><path d="M4 10.5v3M20 10.5v3"/><path d="M6.5 12h11"/></svg>
+    教程</div>
+  <div class="tab" data-page="me">
+    <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-3.5 3-6 7-6s7 2.5 7 6"/></svg>
+    我的</div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const KEY='fitness_logs_v1';
+let logs = JSON.parse(localStorage.getItem(KEY)||'[]');
+let curType='strength';
+let calDate=new Date();
+let editingId=null;
+
+const $=id=>document.getElementById(id);
+const save=()=>{localStorage.setItem(KEY,JSON.stringify(logs));if(typeof schedulePush==='function')schedulePush();};
+const fmt=d=>d.toISOString().slice(0,10);
+const today=fmt(new Date());
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1600);}
+
+/* ===== 个人档案(本地存储,无需登录) ===== */
+const PKEY='fitness_profile_v1';
+let profile=Object.assign({height:0,weight:65,age:0,sex:'f',nick:'',goal:''},JSON.parse(localStorage.getItem(PKEY)||'{}'));
+// 兼容旧版单独存的体重
+const _oldW=+(localStorage.getItem('fitness_bodyweight'));
+if(_oldW && !profile.weight) profile.weight=_oldW;
+let bodyW=+profile.weight||65;
+function saveProfile(){profile.weight=bodyW;localStorage.setItem(PKEY,JSON.stringify(profile));if(typeof schedulePush==='function')schedulePush();}
+/* ===== 体重历史记录 ===== */
+const WLOG_KEY='fitness_bodyweight_log';
+let weightLog=JSON.parse(localStorage.getItem(WLOG_KEY)||'[]');
+function saveWeightLog(){localStorage.setItem(WLOG_KEY,JSON.stringify(weightLog));if(typeof schedulePush==='function')schedulePush();}
+// 记录今日体重(同一天覆盖),返回是新增还是更新
+function logTodayWeight(w){
+  w=+w; if(!w||w<=0) return null;
+  const d=today; const i=weightLog.findIndex(r=>r.date===d);
+  const updated=i>=0;
+  if(updated) weightLog[i].weight=w; else weightLog.push({date:d,weight:w});
+  weightLog.sort((a,b)=>a.date<b.date?-1:1);
+  saveWeightLog();
+  return updated?'update':'add';
+}
+// 初始化档案页表单
+$('inpBodyW').value=profile.weight||'';
+$('inpHeight').value=profile.height||'';
+$('inpAge').value=profile.age||'';
+$('inpSex').value=profile.sex||'f';
+$('inpNick').value=profile.nick||'';
+$('inpBodyW').addEventListener('input',()=>{
+  bodyW=+$('inpBodyW').value||65; profile.weight=+$('inpBodyW').value||0;
+  saveProfile(); refreshKcalHint(); renderProfile(); renderAll();
+});
+$('inpHeight').addEventListener('input',()=>{profile.height=+$('inpHeight').value||0;saveProfile();renderProfile();});
+$('inpAge').addEventListener('input',()=>{profile.age=+$('inpAge').value||0;saveProfile();renderProfile();});
+$('inpSex').addEventListener('change',()=>{profile.sex=$('inpSex').value;saveProfile();renderProfile();});
+$('inpNick').addEventListener('input',()=>{profile.nick=$('inpNick').value.trim();saveProfile();renderProfile();});
+$('goalChips').addEventListener('click',e=>{
+  const c=e.target.closest('.chip'); if(!c)return;
+  profile.goal=(profile.goal===c.dataset.goal)?'':c.dataset.goal;
+  saveProfile(); renderProfile();
+});
+// 记录今日体重
+$('btnLogWeight').addEventListener('click',()=>{
+  const w=+$('inpBodyW').value||bodyW;
+  if(!w||w<=0){ toast('⚠️ 请先填写体重'); $('inpBodyW').focus(); return; }
+  const r=logTodayWeight(w);
+  if(!r){ toast('⚠️ 体重数值无效'); return; }
+  bodyW=w; profile.weight=w; saveProfile();
+  toast(r==='update'?'✅ 已更新今日体重 '+w+' kg':'✅ 已记录今日体重 '+w+' kg');
+  renderStats();
+});
+// 统计时间范围筛选
+$('rangeSeg').addEventListener('click',e=>{
+  const b=e.target.closest('.range-opt'); if(!b)return;
+  statRange=+b.dataset.range;
+  [...$('rangeSeg').children].forEach(x=>x.classList.toggle('on',x===b));
+  renderStats();
+});
+// 根据本周训练量估算活动系数,让 TDEE 更贴合个人
+function activityFactor(){
+  const now=new Date(); const from=new Date(now); from.setDate(now.getDate()-6);
+  const fs=from.toISOString().slice(0,10);
+  const days=new Set(logs.filter(l=>l.date>=fs).map(l=>l.date)).size;
+  if(days<=0) return 1.2;      // 久坐
+  if(days<=2) return 1.375;    // 轻度
+  if(days<=4) return 1.55;     // 中度
+  if(days<=5) return 1.725;    // 高度
+  return 1.9;                  // 极高
+}
+function renderProfile(){
+  // 头像 & 昵称副标题
+  $('avatar').textContent = profile.goal==='gain'?'💪':profile.goal==='lose'?'🔥':'🏃';
+  // 目标 chip 选中态
+  document.querySelectorAll('#goalChips .chip').forEach(c=>{
+    c.classList.toggle('active', c.dataset.goal===profile.goal);
+  });
+  const H=+profile.height||0, W=+profile.weight||0, A=+profile.age||0;
+  const box=$('bodyMetricsCard');
+  if(H>0 && W>0){
+    box.style.display='';
+    const bmi = W/Math.pow(H/100,2);
+    $('mBmi').textContent = bmi.toFixed(1);
+    // BMI 分级(中国成人标准)
+    let cat,cls;
+    if(bmi<18.5){cat='偏瘦';cls='low';}
+    else if(bmi<24){cat='正常';cls='ok';}
+    else if(bmi<28){cat='偏重';cls='high';}
+    else{cat='肥胖';cls='over';}
+    const tag=$('mBmiTag'); tag.textContent=cat; tag.className='mt '+cls;
+    // BMR(Mifflin-St Jeor);缺年龄时用 25 岁近似
+    const age=A>0?A:25;
+    const bmr = profile.sex==='m'
+      ? (10*W + 6.25*H - 5*age + 5)
+      : (10*W + 6.25*H - 5*age - 161);
+    $('mBmr').textContent = Math.round(bmr);
+    $('mTdee').textContent = Math.round(bmr*activityFactor());
+    $('profileSub').textContent = 'BMI '+bmi.toFixed(1)+' · '+cat+' · 基础代谢约 '+Math.round(bmr)+' kcal';
+  }else{
+    box.style.display='none';
+    $('profileSub').textContent = H>0||W>0 ? '再补全身高和体重,解锁 BMI 与基础代谢' : '完善身高体重,解锁 BMI 与基础代谢';
+  }
+  renderBackupStat();
+}
+// 有氧项目 -> MET(依据 Compendium of Physical Activities 常用值)
+function cardioMET(name){
+  const n=(name||'').toLowerCase();
+  if(/跑|run|jog/.test(n)) return 9.8;
+  if(/游泳|swim/.test(n)) return 8.0;
+  if(/跳绳|rope|skip/.test(n)) return 12.0;
+  if(/骑|单车|自行车|spin|bike|cycl/.test(n)) return 7.5;
+  if(/椭圆|elliptical/.test(n)) return 5.0;
+  if(/划船机|row/.test(n)) return 7.0;
+  if(/爬楼|stair|登山机/.test(n)) return 9.0;
+  if(/走|快走|walk/.test(n)) return 3.8;
+  return 7.0; // 默认中等有氧
+}
+// 估算单条记录热量:kcal = MET × 体重(kg) × 时长(小时)
+function estKcal(r){
+  if(r.type==='cardio'){
+    const min=+r.duration||0; if(!min) return 0;
+    return Math.round(cardioMET(r.name)*bodyW*(min/60));
+  }
+  // 力量:MET≈5.0(中等强度抗阻),按组数估时长(每组含休息约 2 分钟)
+  const sets=+r.sets||0; if(!sets) return 0;
+  const min=sets*2;
+  return Math.round(5.0*bodyW*(min/60));
+}
+// 根据当前表单输入实时算估算值,写进消耗框 placeholder
+function refreshKcalHint(){
+  if(curType==='strength'){
+    const est=estKcal({type:'strength',sets:+$('inpSets').value||0});
+    $('inpKcalS').placeholder = est>0?('自动 ≈ '+est):'自动估算';
+    $('hintKcalS').textContent = est>0?'· 自动 ≈'+est:'';
+  }else{
+    const est=estKcal({type:'cardio',name:$('inpName').value,duration:+$('inpDuration').value||0});
+    $('inpKcal').placeholder = est>0?('自动 ≈ '+est):'自动估算';
+    $('hintKcal').textContent = est>0?'· 自动 ≈'+est:'';
+  }
+}
+['inpSets','inpDuration','inpName'].forEach(id=>$(id).addEventListener('input',refreshKcalHint));
+// 取一条记录的最终消耗:手动值优先,否则(含旧数据)按当前体重实时估算
+function kcalOf(l){
+  if(l.kcalManual) return +l.kcal||0;
+  if(typeof l.kcal==='number' && l.kcal>0 && l.kcalManual===false) return l.kcal;
+  return estKcal(l);
+}
+
+// 初始化日期
+$('inpDate').value=today;
+$('todayLabel').textContent=new Date().toLocaleDateString('zh-CN',{year:'numeric',month:'long',day:'numeric',weekday:'long'});
+
+// 类型切换
+$('typeChips').addEventListener('click',e=>{
+  const c=e.target.closest('.chip'); if(!c)return;
+  setType(c.dataset.type);
+});
+
+// 添加/更新记录
+$('btnAdd').addEventListener('click',()=>{
+  const name=$('inpName').value.trim();
+  if(!name){toast('请填写动作/项目名称');return;}
+  if(editingId){
+    const rec=logs.find(l=>l.id===editingId);
+    if(!rec){exitEdit();return;}
+    rec.date=$('inpDate').value; rec.type=curType; rec.name=name; rec.note=$('inpNote').value.trim();
+    if(curType==='strength'){
+      rec.sets=+$('inpSets').value||0; rec.reps=+$('inpReps').value||0; rec.weight=+$('inpWeight').value||0;
+      delete rec.duration; delete rec.distance;
+      const man=$('inpKcalS').value.trim();
+      if(man!==''){rec.kcal=+man||0; rec.kcalManual=true;}else{rec.kcal=estKcal(rec); rec.kcalManual=false;}
+    }else{
+      rec.duration=+$('inpDuration').value||0; rec.distance=+$('inpDistance').value||0;
+      delete rec.sets; delete rec.reps; delete rec.weight;
+      const man=$('inpKcal').value.trim();
+      if(man!==''){rec.kcal=+man||0; rec.kcalManual=true;}else{rec.kcal=estKcal(rec); rec.kcalManual=false;}
+    }
+    save(); exitEdit(); toast('✅ 已更新'); renderAll(); return;
+  }
+  const rec={id:Date.now(),date:$('inpDate').value,type:curType,name,note:$('inpNote').value.trim()};
+  if(curType==='strength'){
+    rec.sets=+$('inpSets').value||0; rec.reps=+$('inpReps').value||0; rec.weight=+$('inpWeight').value||0;
+    const man=$('inpKcalS').value.trim();
+    if(man!==''){rec.kcal=+man||0; rec.kcalManual=true;}else{rec.kcal=estKcal(rec); rec.kcalManual=false;}
+  }else{
+    rec.duration=+$('inpDuration').value||0; rec.distance=+$('inpDistance').value||0;
+    const man=$('inpKcal').value.trim();
+    if(man!==''){rec.kcal=+man||0; rec.kcalManual=true;}else{rec.kcal=estKcal(rec); rec.kcalManual=false;}
+  }
+  logs.push(rec); save();
+  ['inpName','inpSets','inpReps','inpWeight','inpKcalS','inpDuration','inpDistance','inpKcal','inpNote'].forEach(i=>$(i).value='');
+  refreshKcalHint();
+  toast('✅ 已保存'); renderAll();
+});
+
+function setType(t){
+  curType=t;
+  document.querySelectorAll('#typeChips .chip').forEach(x=>x.classList.toggle('active',x.dataset.type===t));
+  $('strengthFields').style.display = t==='strength'?'flex':'none';
+  $('cardioFields').style.display = t==='cardio'?'flex':'none';
+  refreshKcalHint();
+}
+
+function editLog(id){
+  const l=logs.find(x=>x.id===id); if(!l)return;
+  editingId=id;
+  setType(l.type);
+  $('inpDate').value=l.date;
+  $('inpName').value=l.name;
+  $('inpNote').value=l.note||'';
+  // 消耗:仅手动值回填到输入框;自动值留空,由 placeholder 提示估算
+  const kv = l.kcalManual ? (l.kcal||'') : '';
+  if(l.type==='strength'){
+    $('inpSets').value=l.sets||''; $('inpReps').value=l.reps||''; $('inpWeight').value=l.weight||''; $('inpKcalS').value=kv;
+  }else{
+    $('inpDuration').value=l.duration||''; $('inpDistance').value=l.distance||''; $('inpKcal').value=kv;
+  }
+  refreshKcalHint();
+  $('btnAdd').textContent='更新记录';
+  $('btnCancel').style.display='inline-flex';
+  renderDay();
+  document.querySelector('.card').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+function exitEdit(){
+  editingId=null;
+  $('btnAdd').textContent='保存记录';
+  $('btnCancel').style.display='none';
+  ['inpName','inpSets','inpReps','inpWeight','inpKcalS','inpDuration','inpDistance','inpKcal','inpNote'].forEach(i=>$(i).value='');
+  refreshKcalHint();
+}
+
+$('btnCancel').addEventListener('click',()=>{exitEdit();renderDay();});
+
+function delLog(id){ if(!confirm('删除这条记录?'))return; if(editingId===id)exitEdit(); logs=logs.filter(l=>l.id!==id); save(); renderAll(); }
+
+function renderDay(){
+  const d=$('inpDate').value;
+  const items=logs.filter(l=>l.date===d).sort((a,b)=>b.id-a.id);
+  $('dayCount').textContent=items.length+' 条';
+  const dayKcal=items.reduce((s,l)=>s+kcalOf(l),0);
+  const kt=$('dayKcal');
+  if(dayKcal>0){kt.style.display='';kt.textContent='🔥 '+dayKcal.toLocaleString()+' kcal';}else{kt.style.display='none';}
+  if(!items.length){$('dayList').innerHTML='<div class="empty">这一天还没有记录</div>';return;}
+  $('dayList').innerHTML=items.map(l=>{
+    const detail = l.type==='strength'
+      ? `${l.sets} 组 × ${l.reps} 次 @ ${l.weight}kg <b>· 容量 ${(l.sets*l.reps*l.weight).toLocaleString()}kg</b>${kcalOf(l)?' <span class="kcal">🔥'+kcalOf(l)+' kcal'+(l.kcalManual?'':' <span class="est">估</span>')+'</span>':''}`
+      : `${l.duration} 分钟${l.distance?' · '+l.distance+'km':''}${kcalOf(l)?' <span class="kcal">🔥'+kcalOf(l)+' kcal'+(l.kcalManual?'':' <span class="est">估</span>')+'</span>':''}`;
+    return `<div class="log-item${editingId===l.id?' editing':''}">
+      <div class="top"><span class="name">${l.name}</span>
+        <span class="ops"><span class="tag ${l.type}">${l.type==='strength'?'力量':'有氧'}</span>
+        <span class="edit" onclick="editLog(${l.id})">编辑</span>
+        <span class="del" onclick="delLog(${l.id})">删除</span></span></div>
+      <div class="detail">${detail}${l.note?' · '+l.note:''}</div>
+    </div>`;
+  }).join('');
+}
+$('inpDate').addEventListener('change',renderDay);
+
+function renderStreak(){
+  const set=new Set(logs.map(l=>l.date));
+  let streak=0; let d=new Date();
+  if(!set.has(fmt(d))) d.setDate(d.getDate()-1); // 今天没练则从昨天算
+  while(set.has(fmt(d))){streak++; d.setDate(d.getDate()-1);}
+  $('streakDays').textContent=streak;
+  $('streakSub').textContent = set.has(today)?'今天已打卡,保持住!':(streak>0?'今天还没记录,别断了连胜!':'今天还没记录,加油!');
+}
+
+let statRange=30; // 统计时间范围(天),0=全部
+const RANGE_LABEL={7:'近 7 天',30:'近 30 天',90:'近 90 天',0:'全部'};
+// 按当前范围过滤 logs
+function logsInRange(){
+  if(!statRange) return logs.slice();
+  const cut=new Date(today); cut.setDate(cut.getDate()-(statRange-1));
+  const cutStr=fmt(cut);
+  return logs.filter(l=>l.date>=cutStr);
+}
+function renderStats(){
+  // 概览:随所选范围变化
+  const scope=logsInRange();
+  $('ovTitle').textContent=RANGE_LABEL[statRange]+'概览';
+  $('stWorkouts').textContent=scope.length;
+  $('stDays').textContent=new Set(scope.map(l=>l.date)).size;
+  const vol=scope.filter(l=>l.type==='strength').reduce((s,l)=>s+l.sets*l.reps*l.weight,0);
+  $('stVolume').textContent=(vol/1000).toFixed(1);
+  $('stKcal').textContent=scope.reduce((s,l)=>s+kcalOf(l),0).toLocaleString();
+  // 近 7 天训练次数柱状图(固定 7 天)
+  const now=new Date(); const days=[];
+  for(let i=6;i>=0;i--){const t=new Date(now);t.setDate(t.getDate()-i);days.push(fmt(t));}
+  const counts=days.map(d=>logs.filter(l=>l.date===d).length);
+  const max=Math.max(1,...counts);
+  $('weekBars').innerHTML=days.map((d,i)=>{
+    const h=Math.round(counts[i]/max*100);
+    const lbl=new Date(d).toLocaleDateString('zh-CN',{weekday:'short'}).replace('周','');
+    return `<div class="bar-col ${d===today?'today':''}"><div class="bar" style="height:${h}%"></div>
+      <div class="bar-lbl">${counts[i]||''}</div><div class="bar-lbl">${lbl}</div></div>`;
+  }).join('');
+  renderWeightTrend();
+  renderInsights();
+}
+
+/* ===== 体重变化趋势(随时间范围筛选) ===== */
+function renderWeightTrend(){
+  $('wtRangeTag').textContent=RANGE_LABEL[statRange];
+  let data=weightLog.slice();
+  if(statRange){
+    const cut=new Date(today); cut.setDate(cut.getDate()-(statRange-1));
+    const cutStr=fmt(cut);
+    data=data.filter(r=>r.date>=cutStr);
+  }
+  const box=$('wtBox'), note=$('wtNote');
+  if(data.length<1){
+    box.innerHTML='<div class="insight-empty">这段时间还没有体重记录。去「我的 → 身体数据」点「记录今日体重」</div>';
+    note.style.display='none'; return;
+  }
+  const first=data[0].weight, last=data[data.length-1].weight;
+  const diff=+(last-first).toFixed(1);
+  const ws=data.map(r=>r.weight);
+  const minW=Math.min(...ws), maxW=Math.max(...ws), avg=+(ws.reduce((s,v)=>s+v,0)/ws.length).toFixed(1);
+  const dCls=diff>0?'wt-up':diff<0?'wt-down':'wt-flat';
+  const dTxt=(diff>0?'+':'')+diff+' kg';
+  const summary=`<div class="wt-summary">
+    <div class="wt-cell"><div class="wv">${last}</div><div class="wl">最新(kg)</div></div>
+    <div class="wt-cell"><div class="wv ${dCls}">${dTxt}</div><div class="wl">区间变化</div></div>
+    <div class="wt-cell"><div class="wv">${avg}</div><div class="wl">平均(kg)</div></div>
+  </div>`;
+  // 折线图(风格与容量增长图一致)
+  let chart='';
+  if(data.length===1){
+    chart=`<div class="insight-empty">只有 1 条记录(${data[0].date} · ${last}kg),多记几次即可看到曲线</div>`;
+  }else{
+    const W=560,H=180,pad=34;
+    const lo=minW-1, hi=maxW+1, span=Math.max(0.1,hi-lo);
+    const px=i=>pad+i*(W-pad*2)/(data.length-1);
+    const py=v=>H-24-((v-lo)/span)*(H-24-16);
+    let grid='';
+    for(let g=0;g<=3;g++){const yy=16+g*(H-40)/3; grid+=`<line x1="${pad}" y1="${yy}" x2="${W-6}" y2="${yy}" stroke="#2a323d" stroke-width="1"/>`;}
+    const pts=data.map((r,i)=>[px(i),py(r.weight)]);
+    const line=pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ');
+    const area=`M${pts[0][0].toFixed(1)},${(H-24)} `+pts.map(p=>'L'+p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ')+` L${pts[pts.length-1][0].toFixed(1)},${(H-24)} Z`;
+    const dots=pts.map((p,i)=>`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="3" fill="#ff7a45"/>`).join('');
+    // x 轴标签:首、中、尾
+    const idxs=[0,Math.floor((data.length-1)/2),data.length-1];
+    const xlabels=idxs.map(i=>{const d=new Date(data[i].date);return `<text x="${px(i).toFixed(1)}" y="${H-6}" text-anchor="middle" fill="#8b98a5" font-size="10">${d.getMonth()+1}/${d.getDate()}</text>`;}).join('');
+    chart=`<svg viewBox="0 0 ${W} ${H}" width="100%" preserveAspectRatio="xMidYMid meet">
+      ${grid}
+      <path d="${area}" fill="#ff7a4522"/>
+      <path d="${line}" fill="none" stroke="#ff7a45" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+      ${dots}${xlabels}
+      <text x="${pad}" y="12" fill="#8b98a5" font-size="10">${maxW}kg</text>
+      <text x="${pad}" y="${H-26}" fill="#8b98a5" font-size="10">${minW}kg</text>
+    </svg>`;
+  }
+  box.innerHTML=summary+chart;
+  // 洞察文案
+  let msg='';
+  const goal=profile.goal;
+  if(diff<0){ msg=`${RANGE_LABEL[statRange]}内下降 <b class="wt-down">${Math.abs(diff)} kg</b>。`; if(goal==='lose')msg+='减脂方向 👍 保持节奏。'; else if(goal==='gain')msg+='⚠️ 你的目标是增肌,体重在降,注意热量与蛋白摄入。'; }
+  else if(diff>0){ msg=`${RANGE_LABEL[statRange]}内上升 <b class="wt-up">${diff} kg</b>。`; if(goal==='gain')msg+='增肌方向 👍 配合力量训练。'; else if(goal==='lose')msg+='⚠️ 你的目标是减脂,体重在涨,可复盘饮食与训练量。'; }
+  else { msg=`${RANGE_LABEL[statRange]}内基本持平(共 ${data.length} 次记录)。`; }
+  note.style.display='block'; note.innerHTML=msg;
+}
+
+/* ===== 数据洞察:近30天部位分布饼图 + 近8周容量增长折线 ===== */
+const MUSCLE_COLOR={back:'#4f8cff',chest:'#22c55e',legs:'#f59e0b',shoulders:'#a855f7',arms:'#ec4899',core:'#06b6d4'};
+function renderInsights(){
+  // ---- 饼图:近 30 天各部位训练次数占比 ----
+  const cut=new Date(today); cut.setDate(cut.getDate()-29);
+  const cutStr=fmt(cut);
+  const recent=logs.filter(l=>l.date>=cutStr);
+  const dist={};
+  recent.forEach(l=>{const m=detectMuscle(l.name); if(m)dist[m]=(dist[m]||0)+1;});
+  const entries=Object.entries(dist).sort((a,b)=>b[1]-a[1]);
+  const total=entries.reduce((s,e)=>s+e[1],0);
+  if(!total){
+    $('pieBox').innerHTML='<div class="insight-empty">近 30 天还没有可识别部位的训练记录</div>';
+    $('pieNote').style.display='none';
+  }else{
+    const cx=60,cy=60,r=52; let a0=-Math.PI/2; let paths='';
+    entries.forEach(([m,v])=>{
+      const frac=v/total, a1=a0+frac*Math.PI*2;
+      const x0=cx+r*Math.cos(a0),y0=cy+r*Math.sin(a0);
+      const x1=cx+r*Math.cos(a1),y1=cy+r*Math.sin(a1);
+      const large=frac>0.5?1:0;
+      // 单一部位时画整圆
+      if(frac>=0.999){ paths+=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="${MUSCLE_COLOR[m]}"/>`; }
+      else{ paths+=`<path d="M${cx},${cy} L${x0.toFixed(1)},${y0.toFixed(1)} A${r},${r} 0 ${large} 1 ${x1.toFixed(1)},${y1.toFixed(1)} Z" fill="${MUSCLE_COLOR[m]}"/>`; }
+      a0=a1;
+    });
+    const legend=entries.map(([m,v])=>
+      `<div class="lg"><span class="dot" style="background:${MUSCLE_COLOR[m]}"></span>
+       <span class="lname">${MUSCLE_LABEL[m]}</span>
+       <span class="lval">${v} 次 · ${Math.round(v/total*100)}%</span></div>`).join('');
+    $('pieBox').innerHTML=`<div class="pie-wrap">
+      <svg width="120" height="120" viewBox="0 0 120 120">${paths}
+        <circle cx="60" cy="60" r="26" fill="#161b22"/>
+        <text x="60" y="56" text-anchor="middle" fill="#e6edf3" font-size="16" font-weight="700">${total}</text>
+        <text x="60" y="70" text-anchor="middle" fill="#8b98a5" font-size="9">总组次</text>
+      </svg>
+      <div class="legend">${legend}</div>
+    </div>`;
+    // 洞察:找占比最低的部位提示"欠练"
+    const least=entries[entries.length-1];
+    const trained=new Set(entries.map(e=>e[0]));
+    const never=Object.keys(LIB).filter(m=>!trained.has(m)).map(m=>MUSCLE_LABEL[m]);
+    let note=`最常练:<b style="color:${MUSCLE_COLOR[entries[0][0]]}">${MUSCLE_LABEL[entries[0][0]]}</b>(${Math.round(entries[0][1]/total*100)}%)。`;
+    if(never.length) note+=`⚠️ 近 30 天未练:${never.join('、')},注意均衡。`;
+    else note+=`练得最少:${MUSCLE_LABEL[least[0]]}(${Math.round(least[1]/total*100)}%),可适当加量。`;
+    $('pieNote').style.display='block'; $('pieNote').innerHTML=note;
+  }
+
+  // ---- 折线:近 8 周每周力量总容量(kg) ----
+  const weeks=[]; // 每项 {label, start, end, vol}
+  for(let w=7;w>=0;w--){
+    const end=new Date(today); end.setDate(end.getDate()-w*7);
+    const start=new Date(end); start.setDate(start.getDate()-6);
+    const s=fmt(start),e=fmt(end);
+    const vol=logs.filter(l=>l.type==='strength'&&l.date>=s&&l.date<=e)
+                  .reduce((sum,l)=>sum+(l.sets||0)*(l.reps||0)*(l.weight||0),0);
+    weeks.push({s,e,vol,label:(end.getMonth()+1)+'/'+end.getDate()});
+  }
+  const maxV=Math.max(1,...weeks.map(w=>w.vol));
+  const hasVol=weeks.some(w=>w.vol>0);
+  if(!hasVol){
+    $('lineBox').innerHTML='<div class="insight-empty">还没有力量训练容量数据(记录组数×次数×重量后显示)</div>';
+    $('lineNote').style.display='none';
+  }else{
+    const W=560,H=180,pad=34;
+    const px=i=>pad+i*(W-pad*2)/(weeks.length-1);
+    const py=v=>H-24-(v/maxV)*(H-24-16);
+    let grid='';
+    for(let g=0;g<=3;g++){const yy=16+g*(H-40)/3; grid+=`<line x1="${pad}" y1="${yy}" x2="${W-6}" y2="${yy}" stroke="#2a323d" stroke-width="1"/>`;}
+    const pts=weeks.map((w,i)=>[px(i),py(w.vol)]);
+    const poly=pts.map(p=>p[0].toFixed(0)+','+p[1].toFixed(0)).join(' ');
+    const area=`M${pts[0][0]},${H-24} `+pts.map(p=>'L'+p[0].toFixed(0)+','+p[1].toFixed(0)).join(' ')+` L${pts[pts.length-1][0]},${H-24} Z`;
+    const dots=pts.map((p,i)=>`<circle cx="${p[0].toFixed(0)}" cy="${p[1].toFixed(0)}" r="3.5" fill="#22c55e"/>`+
+      (weeks[i].vol>0?`<text x="${p[0].toFixed(0)}" y="${(p[1]-8).toFixed(0)}" text-anchor="middle" fill="#8b98a5" font-size="9">${(weeks[i].vol/1000).toFixed(1)}t</text>`:'')).join('');
+    const xlbl=weeks.map((w,i)=>`<text x="${px(i).toFixed(0)}" y="${H-8}" text-anchor="middle" fill="#8b98a5" font-size="9">${w.label}</text>`).join('');
+    $('lineBox').innerHTML=`<div class="line-wrap"><svg viewBox="0 0 ${W} ${H}">
+      ${grid}
+      <path d="${area}" fill="#22c55e18"/>
+      <polyline points="${poly}" fill="none" stroke="#22c55e" stroke-width="2.5" stroke-linejoin="round"/>
+      ${dots}${xlbl}
+    </svg></div>`;
+    const first=weeks.find(w=>w.vol>0), last=weeks[weeks.length-1];
+    let note='';
+    if(last.vol>0 && first && first!==last && first.vol>0){
+      const chg=Math.round((last.vol-first.vol)/first.vol*100);
+      note = chg>=0
+        ? `📈 本周容量 ${(last.vol/1000).toFixed(1)}t,相比区间起点增长 <b style="color:#22c55e">${chg}%</b>,你在变强!`
+        : `📉 本周容量 ${(last.vol/1000).toFixed(1)}t,较起点下降 ${Math.abs(chg)}%,可能在减载或需加量。`;
+    }else if(last.vol>0){
+      note=`本周力量总容量 <b style="color:#22c55e">${(last.vol/1000).toFixed(1)}t</b>,持续记录即可看到增长曲线。`;
+    }else{
+      note='本周暂无力量容量,继续记录组数×次数×重量。';
+    }
+    $('lineNote').style.display='block'; $('lineNote').innerHTML=note;
+  }
+}
+
+function renderCal(){
+  const y=calDate.getFullYear(),m=calDate.getMonth();
+  $('monthLabel').textContent=`${y}年${m+1}月`;
+  const set=new Set(logs.map(l=>l.date));
+  const first=new Date(y,m,1).getDay();
+  const daysIn=new Date(y,m+1,0).getDate();
+  let html=['日','一','二','三','四','五','六'].map(d=>`<div class="d head">${d}</div>`).join('');
+  for(let i=0;i<first;i++)html+='<div></div>';
+  for(let d=1;d<=daysIn;d++){
+    const ds=fmt(new Date(y,m,d));
+    html+=`<div class="d ${set.has(ds)?'done':''}">${d}</div>`;
+  }
+  $('calGrid').innerHTML=html;
+}
+$('prevMonth').onclick=()=>{calDate.setMonth(calDate.getMonth()-1);renderCal();};
+$('nextMonth').onclick=()=>{calDate.setMonth(calDate.getMonth()+1);renderCal();};
+
+function renderNames(){
+  const names=[...new Set(logs.map(l=>l.name))];
+  $('nameList').innerHTML=names.map(n=>`<option value="${n}">`).join('');
+}
+
+/* ===== 动作库 & 教程推荐 ===== */
+const LIB={
+  back:{label:'背',emoji:'🔙',items:[
+    {name:'引体向上',lvl:'a',muscle:'背阔肌 / 肱二头肌',tips:['正握略宽于肩,肩胛下沉后收','用背带动身体上拉,下巴过杠','顶峰挤压背部 1 秒,慢速下放','全程避免耸肩借力']},
+    {name:'高位下拉',lvl:'b',muscle:'背阔肌 / 大圆肌',tips:['坐稳、大腿卡住腿垫','把杠拉向上胸,肘部向下向后','感受背部收缩而非手臂发力','离心阶段控制 2-3 秒']},
+    {name:'杠铃划船',lvl:'i',muscle:'中背 / 背阔肌 / 竖脊肌',tips:['屈髋约 45°,背部挺直核心收紧','把杠拉向肚脐方向','挤压肩胛,肘部贴身后拉','避免用腰甩动重量']},
+    {name:'坐姿绳索划船',lvl:'b',muscle:'中背 / 菱形肌',tips:['挺胸收腹,自然弯腰启动','向后拉至腹部,挤压肩胛','缓慢回放至肩胛充分前伸','保持躯干稳定不后仰']},
+    {name:'单臂哑铃划船',lvl:'b',muscle:'背阔肌 / 单侧平衡',tips:['一手一膝支撑长凳,背部平直','哑铃沿身体侧向上拉至髋部','顶峰挤压,离心控制下放','两侧分别训练避免代偿']},
+  ]},
+  chest:{label:'胸',emoji:'🫁',items:[
+    {name:'杠铃卧推',lvl:'i',muscle:'胸大肌 / 三头 / 三角肌前束',tips:['肩胛后收下沉,双脚踏实','下放至中胸,肘约 45°','推起时挤压胸部,不锁死肘','保持正常呼吸,大重量找保护']},
+    {name:'哑铃卧推',lvl:'b',muscle:'胸大肌',tips:['哑铃在胸两侧下放,幅度更大','推起顶端两哑铃靠拢','离心控制感受胸部拉伸']},
+    {name:'上斜哑铃推举',lvl:'b',muscle:'上胸',tips:['椅背约 30-45°','沿上胸方向推起','控制下放,针对上胸薄弱']},
+    {name:'俯卧撑',lvl:'b',muscle:'胸 / 三头 / 核心',tips:['身体成直线,核心收紧','下放至胸几乎触地','肘约 45° 不外翻','可垫高手或抬脚调难度']},
+    {name:'绳索夹胸',lvl:'b',muscle:'胸大肌(内侧)',tips:['微屈肘固定角度','以胸发力向中间夹','顶峰挤压 1 秒']},
+  ]},
+  legs:{label:'腿',emoji:'🦵',items:[
+    {name:'杠铃深蹲',lvl:'a',muscle:'股四头 / 臀 / 核心',tips:['杠置于斜方肌,核心绷紧','屈髋屈膝,膝盖与脚尖同向','蹲至大腿平行或更低','脚跟发力起身,背部中立']},
+    {name:'腿举',lvl:'b',muscle:'股四头 / 臀',tips:['脚放踏板与肩同宽','下放至膝约 90°','推起不锁死膝盖','腰背贴紧靠垫']},
+    {name:'罗马尼亚硬拉',lvl:'i',muscle:'腘绳肌 / 臀',tips:['微屈膝,屈髋把臀向后送','杠贴腿下放至拉伸感','挺髋起身挤压臀部','全程背部挺直']},
+    {name:'保加利亚分腿蹲',lvl:'i',muscle:'股四头 / 臀 / 平衡',tips:['后脚搭凳,前脚在前','垂直下蹲前膝不过度前移','前脚跟发力起身']},
+    {name:'站姿提踵',lvl:'b',muscle:'小腿',tips:['前脚掌踩台阶,充分下沉','踮起至最高挤压小腿','慢速离心']},
+  ]},
+  shoulders:{label:'肩',emoji:'🎯',items:[
+    {name:'哑铃推举',lvl:'b',muscle:'三角肌前/中束',tips:['坐姿挺背,哑铃在耳侧','向上推起至接近伸直','控制下放,不锁肘']},
+    {name:'侧平举',lvl:'b',muscle:'三角肌中束',tips:['微屈肘,像倒水般抬起','抬至与肩平即可','慢放,避免耸肩借力']},
+    {name:'面拉',lvl:'b',muscle:'三角肌后束 / 上背',tips:['绳索拉向面部,肘高于手','外旋挤压后束','改善圆肩姿态']},
+    {name:'杠铃推举(站姿)',lvl:'i',muscle:'肩 / 核心',tips:['核心绷紧,杠从锁骨推起','头部略后避让再前送','不借腰腿力(严格推举)']},
+  ]},
+  arms:{label:'手臂',emoji:'💪',items:[
+    {name:'杠铃弯举',lvl:'b',muscle:'肱二头肌',tips:['肘固定贴身,上臂不动','弯举至顶峰挤压','慢速离心下放']},
+    {name:'哑铃锤式弯举',lvl:'b',muscle:'肱二头 / 肱桡肌',tips:['掌心相对(锤式握)','交替或同时上举','控制不摆动']},
+    {name:'绳索下压',lvl:'b',muscle:'肱三头肌',tips:['肘贴身固定','下压至手臂伸直挤压','缓慢回放']},
+    {name:'仰卧臂屈伸',lvl:'i',muscle:'肱三头肌',tips:['上臂垂直,仅前臂运动','下放至额前(小心)','伸直挤压三头']},
+  ]},
+  core:{label:'核心',emoji:'🔥',items:[
+    {name:'平板支撑',lvl:'b',muscle:'腹横肌 / 核心',tips:['身体成直线,收紧腹臀','肘在肩正下方','不塌腰不翘臀,均匀呼吸']},
+    {name:'卷腹',lvl:'b',muscle:'腹直肌',tips:['下背贴地,靠腹部卷起上背','不用脖子发力','顶端挤压,慢放']},
+    {name:'悬垂举腿',lvl:'i',muscle:'下腹',tips:['悬垂稳定不摆动','用腹部把腿/膝抬起','控制下放']},
+    {name:'俄罗斯转体',lvl:'b',muscle:'腹斜肌',tips:['坐姿身体后倾,脚可离地','左右转体触碰两侧','保持核心持续收紧']},
+  ]},
+};
+let curMuscle='back';
+
+// 动作名 -> 部位 反向映射(用于识别历史记录练了哪个部位)
+const MUSCLE_KEYS={
+  back:['背','引体','下拉','划船','硬拉','高位','杠铃划','绳索划','单臂'],
+  chest:['胸','卧推','推举','俯卧撑','夹胸','飞鸟'],
+  legs:['腿','深蹲','蹲','腿举','硬拉','提踵','弓步','分腿'],
+  shoulders:['肩','推举','侧平举','平举','面拉','三角'],
+  arms:['弯举','臂屈伸','下压','二头','三头','臂','锤式'],
+  core:['核心','平板','卷腹','举腿','转体','腹']
+};
+const MUSCLE_LABEL={back:'背',chest:'胸',legs:'腿',shoulders:'肩',arms:'手臂',core:'核心'};
+// 判断一条记录属于哪个部位(优先精确匹配库内动作名)
+function detectMuscle(name){
+  for(const [m,g] of Object.entries(LIB)){
+    if(g.items.some(it=>it.name===name)) return m;
+  }
+  for(const [m,keys] of Object.entries(MUSCLE_KEYS)){
+    if(keys.some(k=>name.includes(k))) return m;
+  }
+  return null;
+}
+function ytLink(name){ // 公开 YouTube 教程搜索链接(离线可点开跳转)
+  return 'https://www.youtube.com/results?search_query='+encodeURIComponent(name+' 正确动作 教程 how to');
+}
+function bilibiliLink(name){
+  return 'https://search.bilibili.com/all?keyword='+encodeURIComponent(name+' 教学');
+}
+
+/* ===== 关键帧示意图:纯 SVG 简笔小人,离线本地绘制,不依赖外链 ===== */
+// 通用简笔小人生成器:传入关节坐标(基于 88x96 画布)
+function stick(parts){
+  const c='#4f8cff', c2='#22c55e', ln='#8b98a5';
+  const el=parts.equip||''; // 器械(杠铃/哑铃等)绘制
+  // parts: head[x,y], torso[[x1,y1],[x2,y2]], arms[], legs[], 关节用线段数组
+  const seg=(a,b,col,w)=>`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${col||ln}" stroke-width="${w||3}" stroke-linecap="round"/>`;
+  let s=`<svg viewBox="0 0 88 96" xmlns="http://www.w3.org/2000/svg">`;
+  s+=`<circle cx="${parts.head[0]}" cy="${parts.head[1]}" r="6" fill="none" stroke="${c}" stroke-width="3"/>`;
+  (parts.lines||[]).forEach(l=>{ s+=seg(l[0],l[1],l[2]===1?c2:(l[2]===2?c:ln),l[3]||3); });
+  if(parts.equipLines){ parts.equipLines.forEach(l=>{ s+=seg(l[0],l[1],'#f59e0b',4); }); }
+  s+='</svg>';
+  return s;
+}
+// 为每个动作提供 2-3 帧(起始→中间→结束)关键姿态
+const KF={
+  '引体向上':[
+    {equipLines:[[[14,10],[74,10]]],head:[44,30],lines:[[[44,24],[44,50]],[[44,32],[24,14],2],[[44,32],[64,14],2],[[44,50],[36,74]],[[44,50],[52,74]]]},
+    {equipLines:[[[14,10],[74,10]]],head:[44,20],lines:[[[44,14],[44,42]],[[44,20],[26,12],2],[[44,20],[62,12],2],[[44,42],[36,66]],[[44,42],[52,66]]]},
+  ],
+  '高位下拉':[
+    {equipLines:[[[18,8],[70,8]]],head:[44,34],lines:[[[44,28],[44,58]],[[44,34],[26,14],2],[[44,34],[62,14],2],[[44,58],[34,84]],[[44,58],[54,84]]]},
+    {equipLines:[[[24,26],[64,26]]],head:[44,36],lines:[[[44,30],[44,60]],[[44,36],[26,26],2],[[44,36],[62,26],2],[[44,60],[34,84]],[[44,60],[54,84]]]},
+  ],
+  '杠铃划船':[
+    {equipLines:[[[20,62],[68,62]]],head:[24,30],lines:[[[24,34],[60,52]],[[40,44],[44,62],2],[[60,52],[76,58]],[[60,52],[64,80]]]},
+    {equipLines:[[[20,48],[68,48]]],head:[24,30],lines:[[[24,34],[60,52]],[[40,44],[44,48],2],[[60,52],[76,58]],[[60,52],[64,80]]]},
+  ],
+  '坐姿绳索划船':[
+    {head:[26,34],lines:[[[26,40],[30,66]],[[26,40],[64,52],2],[[30,66],[70,64]],[[64,52],[80,52]]]},
+    {head:[24,32],lines:[[[24,38],[28,66]],[[24,38],[48,44],2],[[48,44],[36,48],2],[[28,66],[70,64]]]},
+  ],
+  '单臂哑铃划船':[
+    {head:[30,28],lines:[[[30,32],[64,50]],[[46,42],[46,72],2],[[64,50],[80,52]],[[64,50],[70,74]]],equipLines:[[[44,70],[48,74]]]},
+    {head:[30,28],lines:[[[30,32],[64,50]],[[46,42],[50,50],2],[[64,50],[80,52]],[[64,50],[70,74]]],equipLines:[[[48,48],[52,52]]]},
+  ],
+  '杠铃卧推':[
+    {equipLines:[[[16,34],[72,34]]],head:[20,54],lines:[[[26,54],[64,54]],[[40,54],[30,36],2],[[52,54],[62,36],2],[[64,54],[74,74]]]},
+    {equipLines:[[[16,44],[72,44]]],head:[20,54],lines:[[[26,54],[64,54]],[[40,54],[34,46],2],[[52,54],[58,46],2],[[64,54],[74,74]]]},
+  ],
+  '哑铃卧推':[
+    {head:[20,54],lines:[[[26,54],[64,54]],[[40,54],[30,34],2],[[52,54],[62,34],2],[[64,54],[74,74]]],equipLines:[[[28,32],[32,36]],[[60,32],[64,36]]]},
+    {head:[20,54],lines:[[[26,54],[64,54]],[[42,54],[44,40],2],[[50,54],[48,40],2]],equipLines:[[[42,38],[50,38]]]},
+  ],
+  '上斜哑铃推举':[
+    {head:[26,60],lines:[[[30,60],[58,40]],[[40,52],[28,40],2],[[46,48],[36,36],2],[[58,40],[52,64]],[[58,40],[64,64]]],equipLines:[[[26,38],[30,42]]]},
+    {head:[26,58],lines:[[[30,58],[58,38]],[[42,50],[44,26],2],[[48,46],[50,26],2]],equipLines:[[[44,24],[52,24]]]},
+  ],
+  '俯卧撑':[
+    {head:[16,42],lines:[[[22,44],[74,58]],[[30,46],[30,64],2],[[60,52],[60,68]]]},
+    {head:[16,52],lines:[[[22,54],[74,66]],[[30,56],[32,72],2],[[60,60],[62,74]]]},
+  ],
+  '绳索夹胸':[
+    {head:[44,26],lines:[[[44,32],[44,60]],[[44,36],[18,30],2],[[44,36],[70,30],2],[[44,60],[36,84]],[[44,60],[52,84]]]},
+    {head:[44,26],lines:[[[44,32],[44,60]],[[44,36],[38,44],2],[[44,36],[50,44],2],[[44,60],[36,84]],[[44,60],[52,84]]]},
+  ],
+  '杠铃深蹲':[
+    {equipLines:[[[24,22],[64,22]]],head:[44,34],lines:[[[44,28],[44,56]],[[44,32],[26,24],2],[[44,32],[62,24],2],[[44,56],[34,80]],[[44,56],[54,80]]]},
+    {equipLines:[[[24,40],[64,40]]],head:[44,50],lines:[[[44,44],[44,62]],[[44,48],[28,42],2],[[44,48],[60,42],2],[[44,62],[30,72],1],[[30,72],[36,84]],[[44,62],[58,72],1],[[58,72],[52,84]]]},
+  ],
+  '腿举':[
+    {head:[18,44],lines:[[[22,46],[40,58]],[[40,58],[64,40],1],[[64,40],[80,30]]]},
+    {head:[18,44],lines:[[[22,46],[40,58]],[[40,58],[56,50],1],[[56,50],[64,66]]]},
+  ],
+  '罗马尼亚硬拉':[
+    {head:[44,20],lines:[[[44,26],[44,52]],[[44,52],[42,80]],[[44,30],[40,54],2]],equipLines:[[[30,54],[58,54]]]},
+    {head:[30,26],lines:[[[30,30],[56,50]],[[56,50],[58,80]],[[40,40],[42,66],2]],equipLines:[[[30,64],[54,64]]]},
+  ],
+  '保加利亚分腿蹲':[
+    {head:[40,24],lines:[[[40,30],[40,56]],[[40,56],[34,80]],[[40,56],[62,66],1],[[62,66],[70,80]]]},
+    {head:[40,32],lines:[[[40,38],[40,60]],[[40,60],[34,84]],[[40,60],[60,68],1],[[60,68],[66,84]]]},
+  ],
+  '站姿提踵':[
+    {head:[44,20],lines:[[[44,26],[44,64]],[[44,64],[38,84]],[[44,64],[50,84]]]},
+    {head:[44,14],lines:[[[44,20],[44,58]],[[44,58],[38,80],1],[[44,58],[50,80],1]]},
+  ],
+  '哑铃推举':[
+    {head:[44,24],lines:[[[44,30],[44,58]],[[44,34],[30,30],2],[[44,34],[58,30],2],[[44,58],[36,84]],[[44,58],[52,84]]],equipLines:[[[28,28],[32,32]],[[56,28],[60,32]]]},
+    {head:[44,26],lines:[[[44,32],[44,60]],[[44,34],[34,14],2],[[44,34],[54,14],2]],equipLines:[[[32,12],[36,16]],[[52,12],[56,16]]]},
+  ],
+  '侧平举':[
+    {head:[44,22],lines:[[[44,28],[44,60]],[[44,32],[38,52],2],[[44,32],[50,52],2],[[44,60],[36,84]],[[44,60],[52,84]]],equipLines:[[[36,50],[40,54]],[[48,50],[52,54]]]},
+    {head:[44,22],lines:[[[44,28],[44,60]],[[44,32],[20,34],2],[[44,32],[68,34],2]],equipLines:[[[18,32],[22,36]],[[66,32],[70,36]]]},
+  ],
+  '面拉':[
+    {head:[44,26],lines:[[[44,32],[44,60]],[[44,36],[22,44],2],[[44,36],[66,44],2],[[44,60],[36,84]],[[44,60],[52,84]]],equipLines:[[[18,42],[26,46]]]},
+    {head:[44,26],lines:[[[44,32],[44,60]],[[44,36],[30,26],2],[[44,36],[58,26],2]],equipLines:[[[36,22],[52,22]]]},
+  ],
+  '杠铃推举(站姿)':[
+    {equipLines:[[[28,34],[60,34]]],head:[44,22],lines:[[[44,28],[44,60]],[[44,34],[30,34],2],[[44,34],[58,34],2],[[44,60],[36,84]],[[44,60],[52,84]]]},
+    {equipLines:[[[28,14],[60,14]]],head:[44,26],lines:[[[44,32],[44,60]],[[44,34],[32,16],2],[[44,34],[56,16],2]]},
+  ],
+  '杠铃弯举':[
+    {head:[44,22],lines:[[[44,28],[44,60]],[[44,34],[40,58],2],[[44,34],[48,58],2],[[44,60],[36,84]],[[44,60],[52,84]]],equipLines:[[[34,58],[54,58]]]},
+    {head:[44,22],lines:[[[44,28],[44,60]],[[44,34],[38,38],2],[[44,34],[50,38],2]],equipLines:[[[34,36],[54,36]]]},
+  ],
+  '哑铃锤式弯举':[
+    {head:[44,22],lines:[[[44,28],[44,60]],[[44,34],[38,58],2],[[44,34],[50,58],2]],equipLines:[[[36,56],[40,60]],[[48,56],[52,60]]]},
+    {head:[44,22],lines:[[[44,28],[44,60]],[[44,34],[40,40],2],[[44,34],[48,40],2]],equipLines:[[[38,38],[42,42]],[[46,38],[50,42]]]},
+  ],
+  '绳索下压':[
+    {head:[44,24],lines:[[[44,30],[44,60]],[[44,34],[46,44],2],[[46,44],[40,54],2],[[44,60],[36,84]],[[44,60],[52,84]]],equipLines:[[[36,54],[46,54]]]},
+    {head:[44,24],lines:[[[44,30],[44,60]],[[44,34],[46,50],2],[[46,50],[46,68],2]],equipLines:[[[40,68],[52,68]]]},
+  ],
+  '仰卧臂屈伸':[
+    {head:[20,54],lines:[[[26,54],[62,54]],[[46,54],[40,36],2],[[40,36],[34,52],2]],equipLines:[[[30,50],[38,50]]]},
+    {head:[20,54],lines:[[[26,54],[62,54]],[[46,54],[44,34],2],[[44,34],[46,50],2]],equipLines:[[[40,32],[48,32]]]},
+  ],
+  '平板支撑':[
+    {head:[16,44],lines:[[[22,46],[74,58]],[[28,46],[26,66],2],[[62,54],[64,70]]]},
+  ],
+  '卷腹':[
+    {head:[22,58],lines:[[[26,60],[46,62]],[[46,62],[64,44],1],[[64,44],[76,58]]]},
+    {head:[30,46],lines:[[[34,50],[48,62]],[[48,62],[64,44],1],[[64,44],[76,58]]]},
+  ],
+  '悬垂举腿':[
+    {equipLines:[[[14,10],[74,10]]],head:[44,26],lines:[[[44,20],[44,20]],[[44,22],[26,12],2],[[44,22],[62,12],2],[[44,30],[44,72]]]},
+    {equipLines:[[[14,10],[74,10]]],head:[44,26],lines:[[[44,22],[26,12],2],[[44,22],[62,12],2],[[44,30],[44,52]],[[44,52],[72,50],1]]},
+  ],
+  '俄罗斯转体':[
+    {head:[30,40],lines:[[[30,46],[46,68]],[[46,68],[70,60]],[[36,52],[16,58],2],[[36,52],[54,50],2]]},
+    {head:[34,40],lines:[[[34,46],[46,68]],[[46,68],[70,60]],[[40,52],[72,46],2]]},
+  ],
+};
+const KF_LBL=['起始','发力','顶峰'];
+// 部分代表动作使用高质量插画(离线首次加载后浏览器会缓存)
+const ILLUS={
+  // 背
+  '引体向上':'https://p-mira-img-sign-sgnontt.byteintl.net/tos-mya-i-xobrcjvdq7/0f9663f0669842b6be601445d2a95721.png~tplv-xobrcjvdq7-image.png?lk3s=3523e930&x-orig-authkey=miraorigin&x-orig-expires=1787220000&x-orig-sign=vVcVQ4pI1MWej6X7EBETXejYz2A%3D',
+  '高位下拉':'https://p-mira-img-sign-sgnontt.byteintl.net/tos-mya-i-xobrcjvdq7/543a08b1242a473cb44abcabe883b152.png~tplv-xobrcjvdq7-image.png?lk3s=3523e930&x-orig-authkey=miraorigin&x-orig-expires=1787220000&x-orig-sign=BtMEoUHdcCbMdSC%2FVP3KfJgBYu8%3D',
+  '杠铃划船':'https://p-mira-img-sign-sgnontt.byteintl.net/tos-mya-i-xobrcjvdq7/347124d439fb47659b6a586899eb768f.png~tplv-xobrcjvdq7-image.png?lk3s=3523e930&x-orig-authkey=miraorigin&x-orig-expires=1787223600&x-orig-sign=kkjvHI8inw%2BYEyXOexch6BzeJqs%3D',
+  '坐姿绳索划船':'https://p-mira-img-sign-sgnontt.byteintl.net/tos-mya-i-xobrcjvdq7/5c3342fef3ca499a9ad7480304be5553.png~tplv-xobrcjvdq7-image.png?lk3s=3523e930&x-orig-authkey=miraorigin&x-orig-expires=1787223600&x-orig-sign=lLpNgB6cHPnJkrfAHe8gehUHmfA%3D',
+  '单臂哑铃划船':'https://p-mira-img-sign-sgnontt.byteintl.net/tos-mya-i-xobrcjvdq7/7ea584265e4f41618fab97b3791441bb.png~tplv-xobrcjvdq7-image.png?lk3s=3523e930&x-orig-authkey=miraorigin&x-orig-expires=1787220000&x-orig-sign=O7tpm6scA2njlLyX4KgtI8NytW8%3D',
+  // 胸
+  '杠铃卧推':'https://p-mira-img-sign-sgnontt.byteintl.net/tos-mya-i-xobrcjvdq7/2028fabe32c44aa790a924c204ef2a48.png~tplv-xobrcjvdq7-image.png?lk3s=3523e930&x-orig-authkey=miraorigin&x-orig-expires=1787220000&x-orig-sign=4mbaAjPpEjQMrD%2FyWFMwb40nf5A%3D',
+  '哑铃卧推':'https://p-mira-img-sign-sgnontt.byteintl.net/tos-mya-i-xobrcjvdq7/173c4e772e034147b3d5da3a8b8e1e2b.png~tplv-xobrcjvdq7-image.png?lk3s=3523e930&x-orig-authkey=miraorigin&x-orig-expires=1787223600&x-orig-sign=K2lOlyoETFOOVTxic6uVohBXwWw%3D',
+  '上斜哑铃推举':'https://p-mira-img-sign-sgnontt.byteintl.net/tos-mya-i-xobrcjvdq7/a0c1f1c3f63f4304a63fe91a8e36607d.png~tplv-xobrcjvdq7-image.png?lk3s=3523e930&x-orig-authkey=miraorigin&x-orig-expires=1787223600&x-orig-sign=zgYVYv473u6aYv4KQ7emzlYtQG4%3D',
+  '俯卧撑':'https://p-mira-img-sign-sgnontt.byteintl.net/tos-mya-i-xobrcjvdq7/a7094b54afab43f095c461d0794fa520.png~tplv-xobrcjvdq7-image.png?lk3s=3523e930&x-orig-authkey=miraorigin&x-orig-expires=1787223600&x-orig-sign=bzGh%2F2N9AcEEt4KeC2hY6lHkztk%3D',
+  '绳索夹胸':'https://p-mira-img-sign-sgnontt.byteintl.net/tos-mya-i-xobrcjvdq7/85c70955b4234e6ca5a726cd5d2d67e3.png~tplv-xobrcjvdq7-image.png?lk3s=3523e930&x-orig-authkey=miraorigin&x-orig-expires=1787223600&x-orig-sign=7lCZNWNiiX9vaCD%2BDEovLA%2Fn7xY%3D',
+  // 腿
+  '杠铃深蹲':'https://p-mira-img-sign-sgnontt.byteintl.net/tos-mya-i-xobrcjvdq7/6dad67d98bda41bba53a1d299a84d0c2.png~tplv-xobrcjvdq7-image.png?lk3s=3523e930&x-orig-authkey=miraorigin&x-orig-expires=1787220000&x-orig-sign=XnXHIcWRxuf4caiZAkKjM%2BkCmvQ%3D',
+  '腿举':'https://p-mira-img-sign-sgnontt.byteintl.net/tos-mya-i-xobrcjvdq7/1df4e60dbf4d44c58ae4b02bc0c90fcc.png~tplv-xobrcjvdq7-image.png?lk3s=3523e930&x-orig-authkey=miraorigin&x-orig-expires=1787223600&x-orig-sign=gwzaFpjRfkeSFcZovNsa4JOU1y4%3D',
+  '罗马尼亚硬拉':'https://p-mira-img-sign-sgnontt.byteintl.net/tos-mya-i-xobrcjvdq7/7ecaee9e514c4fe890ec2863edc6ddc7.png~tplv-xobrcjvdq7-image.png?lk3s=3523e930&x-orig-authkey=miraorigin&x-orig-expires=1787223600&x-orig-sign=k1%2F%2FBMLB4CGCyE8ww4KjC25bUg4%3D',
+  '保加利亚分腿蹲':'https://p-mira-img-sign-sgnontt.byteintl.net/tos-mya-i-xobrcjvdq7/754bf8a1ccbb446f8ef577a6c9fd610f.png~tplv-xobrcjvdq7-image.png?lk3s=3523e930&x-orig-authkey=miraorigin&x-orig-expires=1787223600&x-orig-sign=orZMjtSJf4J6VUlRWQQeaLGUSFY%3D',
+  '站姿提踵':'https://p-mira-img-sign-sgnontt.byteintl.net/tos-mya-i-xobrcjvdq7/3da0c9af63364aa785689ac1cb376988.png~tplv-xobrcjvdq7-image.png?lk3s=3523e930&x-orig-authkey=miraorigin&x-orig-expires=1787223600&x-orig-sign=L1qNRHT1vnKDASPyetZ%2FQQt6yoM%3D',
+  // 肩
+  '哑铃推举':'https://p-mira-img-sign-sgnontt.byteintl.net/tos-mya-i-xobrcjvdq7/96db6a4578714118ae2a3d987ae771d9.png~tplv-xobrcjvdq7-image.png?lk3s=3523e930&x-orig-authkey=miraorigin&x-orig-expires=1787220000&x-orig-sign=iJmvBPpnMkrhb%2F3%2FU0lhFPH%2BYmk%3D',
+  '侧平举':'https://p-mira-img-sign-sgnontt.byteintl.net/tos-mya-i-xobrcjvdq7/1032589229de413e9a00c007dc15e921.png~tplv-xobrcjvdq7-image.png?lk3s=3523e930&x-orig-authkey=miraorigin&x-orig-expires=1787223600&x-orig-sign=JjYki2AtPQgAqxaONzf0zHTGGtU%3D',
+  '面拉':'https://p-mira-img-sign-sgnontt.byteintl.net/tos-mya-i-xobrcjvdq7/d3144739f9a54e319bb61b1cd6cf7c3d.png~tplv-xobrcjvdq7-image.png?lk3s=3523e930&x-orig-authkey=miraorigin&x-orig-expires=1787223600&x-orig-sign=bEdZgRsIqOhAA1Z2SZ%2BlIlwmRJc%3D',
+  '杠铃推举(站姿)':'https://p-mira-img-sign-sgnontt.byteintl.net/tos-mya-i-xobrcjvdq7/329e4573393e498e816e0b5b05e7bf7a.png~tplv-xobrcjvdq7-image.png?lk3s=3523e930&x-orig-authkey=miraorigin&x-orig-expires=1787223600&x-orig-sign=iCKScQnzy6ld%2BoI6GS4yLpNogkA%3D',
+  // 臂
+  '杠铃弯举':'https://p-mira-img-sign-sgnontt.byteintl.net/tos-mya-i-xobrcjvdq7/6ad03a15fbe04f148bb2b565434f9807.png~tplv-xobrcjvdq7-image.png?lk3s=3523e930&x-orig-authkey=miraorigin&x-orig-expires=1787220000&x-orig-sign=ykUtz9nGSFnKJfdnc8dUxtTLipg%3D',
+  '哑铃锤式弯举':'https://p-mira-img-sign-sgnontt.byteintl.net/tos-mya-i-xobrcjvdq7/443bd2be00ab42ba89b6d4f46a80e382.png~tplv-xobrcjvdq7-image.png?lk3s=3523e930&x-orig-authkey=miraorigin&x-orig-expires=1787223600&x-orig-sign=p3UhfEzUKKrY0BFutXLGGOSYB9s%3D',
+  '绳索下压':'https://p-mira-img-sign-sgnontt.byteintl.net/tos-mya-i-xobrcjvdq7/47bbf860567a4b8aa0067c812b9f4911.png~tplv-xobrcjvdq7-image.png?lk3s=3523e930&x-orig-authkey=miraorigin&x-orig-expires=1787223600&x-orig-sign=WluxZvtblUg63%2BF4HVqoezRPnYE%3D',
+  '仰卧臂屈伸':'https://p-mira-img-sign-sgnontt.byteintl.net/tos-mya-i-xobrcjvdq7/6f57b43c83f14d4e92dc51505bc8468e.png~tplv-xobrcjvdq7-image.png?lk3s=3523e930&x-orig-authkey=miraorigin&x-orig-expires=1787223600&x-orig-sign=Jj%2BxhQqj1DRVfJdcjjvJmFluVqw%3D',
+  // 核心
+  '平板支撑':'https://p-mira-img-sign-sgnontt.byteintl.net/tos-mya-i-xobrcjvdq7/5dd94072456c4dab98381680b5d85c9d.png~tplv-xobrcjvdq7-image.png?lk3s=3523e930&x-orig-authkey=miraorigin&x-orig-expires=1787220000&x-orig-sign=j7y0sws45vfn7q51A4%2BTLZ0O19A%3D',
+  '卷腹':'https://p-mira-img-sign-sgnontt.byteintl.net/tos-mya-i-xobrcjvdq7/4d1c558a7ba6476ba80daab7ee4214d7.png~tplv-xobrcjvdq7-image.png?lk3s=3523e930&x-orig-authkey=miraorigin&x-orig-expires=1787223600&x-orig-sign=6OR4je85FYLfeaFWlAe%2BZp4BP5w%3D',
+  '悬垂举腿':'https://p-mira-img-sign-sgnontt.byteintl.net/tos-mya-i-xobrcjvdq7/02c859f8612640cf8eb64504b37dd3dd.png~tplv-xobrcjvdq7-image.png?lk3s=3523e930&x-orig-authkey=miraorigin&x-orig-expires=1787223600&x-orig-sign=GWWVJ2Vek%2FQEkxKRh1VTyyclSbI%3D',
+  '俄罗斯转体':'https://p-mira-img-sign-sgnontt.byteintl.net/tos-mya-i-xobrcjvdq7/803c91c1aa134184b1caf26121a40e80.png~tplv-xobrcjvdq7-image.png?lk3s=3523e930&x-orig-authkey=miraorigin&x-orig-expires=1787223600&x-orig-sign=H3gPwiKXWsv88fJOC040HwzY9Ms%3D',
+};
+function keyframeSVG(name){
+  // 优先用高质量插画
+  if(ILLUS[name]){
+    return `<div class="illus"><img src="${ILLUS[name]}" alt="${name}示意图" loading="lazy"/>
+      <span class="illus-tag">动作示意</span></div>`;
+  }
+  const frames=KF[name];
+  if(!frames) return '';
+  return `<div class="kf">`+frames.map((f,i)=>
+    `<div class="frame">${stick(f)}<div class="fl">${KF_LBL[i]||'动作'+(i+1)}</div></div>`
+  ).join('')+`</div>`;
+}
+function renderMuscleChips(){
+  $('muscleChips').innerHTML=Object.entries(LIB).map(([k,v])=>
+    `<div class="chip ${k===curMuscle?'active':''}" data-m="${k}">${v.emoji} ${v.label}</div>`).join('');
+}
+function renderExList(){
+  const grp=LIB[curMuscle];
+  $('exList').innerHTML=grp.items.map(ex=>{
+    const lvlTxt={b:'入门',i:'进阶',a:'高阶'}[ex.lvl];
+    return `<div class="ex-card">
+      <div class="name">${ex.name}<span class="lvl ${ex.lvl}">${lvlTxt}</span></div>
+      <div class="muscle">目标:${ex.muscle}</div>
+      ${keyframeSVG(ex.name)}
+      <ul>${ex.tips.map(t=>`<li>${t}</li>`).join('')}</ul>
+      <div class="acts">
+        <a class="vbtn" href="${ytLink(ex.name)}" target="_blank" rel="noopener">▶ YouTube 看更多</a>
+        <a class="vbtn" style="background:#00a1d615;color:#00a1d6;border-color:#00a1d655" href="${bilibiliLink(ex.name)}" target="_blank" rel="noopener">▶ B站 看更多</a>
+        <button class="btn btn-ghost btn-sm" onclick="addFromLib('${ex.name.replace(/'/g,"")}')">＋ 加入今日训练</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+$('muscleChips').addEventListener('click',e=>{
+  const c=e.target.closest('.chip'); if(!c)return;
+  curMuscle=c.dataset.m; renderMuscleChips(); renderExList(); $('planBox').innerHTML='';
+});
+
+/* ===== 智能推荐:分析近14天,算各部位"距今天数" ===== */
+function daysAgo(dateStr){
+  const diff=(new Date(today)-new Date(dateStr))/86400000;
+  return Math.round(diff);
+}
+function analyzeMuscles(){
+  // 每个部位最近一次训练是几天前
+  const last={}; // muscle -> daysAgo (undefined=从未练)
+  logs.forEach(l=>{
+    const m=detectMuscle(l.name); if(!m)return;
+    const d=daysAgo(l.date);
+    if(last[m]===undefined||d<last[m]) last[m]=d;
+  });
+  const rows=Object.keys(LIB).map(m=>({
+    m, label:MUSCLE_LABEL[m], emoji:LIB[m].emoji,
+    last: last[m], // undefined 表示从未
+  }));
+  // 优先级:从未练 > 距今天数越大越优先
+  rows.sort((a,b)=>{
+    const av=a.last===undefined?999:a.last;
+    const bv=b.last===undefined?999:b.last;
+    return bv-av;
+  });
+  return rows;
+}
+function renderReco(){
+  const rows=analyzeMuscles();
+  const hasData=logs.length>0;
+  if(!hasData){
+    $('recoBox').innerHTML='<div class="empty" style="padding:8px 0">还没有训练记录。先去记录几次,我就能帮你分析哪个部位该练了 💪</div>';
+    return;
+  }
+  const html=rows.map(r=>{
+    let txt,cls,em=r.emoji;
+    if(r.last===undefined){txt='最近还没练过,建议安排一次';cls='urgent';}
+    else if(r.last>=5){txt=`已经 ${r.last} 天没练了,该练${r.label}了!`;cls='urgent';}
+    else if(r.last>=3){txt=`${r.last} 天前练过,可以再练了`;cls='';}
+    else{txt=`${r.last} 天前刚练过,注意恢复`;cls='ok';}
+    return `<div class="reco ${cls}">
+      <div class="em">${em}</div>
+      <div class="info"><b>${r.label}</b><div>${txt}</div></div>
+      <button class="go" onclick="jumpMuscle('${r.m}')">去练</button>
+    </div>`;
+  }).join('');
+  $('recoBox').innerHTML=html;
+}
+function jumpMuscle(m){
+  curMuscle=m; renderMuscleChips(); renderExList(); genPlan();
+  $('btnGenPlan').scrollIntoView({behavior:'smooth',block:'center'});
+}
+
+/* ===== 生成训练计划:从当前部位挑 4-5 个动作 + 建议组次 ===== */
+function suggestVolume(ex){
+  if(curMuscle==='core') return '3 组 × 30-60 秒/15-20 次';
+  if(ex.lvl==='a') return '4-5 组 × 4-8 次';
+  if(ex.lvl==='i') return '4 组 × 8-10 次';
+  return '3-4 组 × 10-12 次';
+}
+let curPlan=[];
+function genPlan(){
+  const items=LIB[curMuscle].items.slice(0,5); // 取前5个,含热身到主项
+  curPlan=items;
+  const label=MUSCLE_LABEL[curMuscle];
+  const rows=items.map((ex,i)=>`<div class="plan-row">
+      <span class="pn">${i+1}. ${ex.name}</span>
+      <span class="pv">${suggestVolume(ex)}</span>
+    </div>`).join('');
+  $('planBox').innerHTML=`<div class="plan-card">
+    <h3>${LIB[curMuscle].emoji} 今日${label}部训练计划</h3>
+    <div class="psub">共 ${items.length} 个动作 · 建议动作间休息 60-90 秒 · 预计 40-50 分钟</div>
+    ${rows}
+    <button class="btn btn-primary" style="margin-top:14px" onclick="addPlanToday()">＋ 全部加入今日训练</button>
+  </div>`;
+  $('planBox').scrollIntoView({behavior:'smooth',block:'start'});
+}
+$('btnGenPlan').addEventListener('click',genPlan);
+
+function addPlanToday(){
+  if(!curPlan.length)return;
+  curPlan.forEach(ex=>{
+    const isCore=curMuscle==='core';
+    logs.push({
+      id:Date.now()+Math.floor(Math.random()*1000),
+      date:today, type:isCore?'strength':'strength', name:ex.name,
+      sets:0, reps:0, weight:0, note:'来自训练计划'
+    });
+  });
+  save(); renderAll();
+  document.querySelector('.tab[data-page="log"]').click();
+  toast('✅ 已加入 '+curPlan.length+' 个动作,去补组数重量吧');
+}
+// 从教程库把动作填到记录页
+function addFromLib(name){
+  document.querySelector('.tab[data-page="log"]').click();
+  document.querySelector('#typeChips .chip[data-type="strength"]').click();
+  $('inpDate').value=today; renderDay();
+  $('inpName').value=name;
+  $('inpName').scrollIntoView({behavior:'smooth',block:'center'});
+  toast('已填入「'+name+'」,填组数后保存');
+}
+
+function renderAll(){renderDay();renderStreak();renderStats();renderCal();renderNames();renderMuscleChips();renderExList();renderReco();renderProfile();}
+
+// tab 切换
+document.querySelector('.tabbar').addEventListener('click',e=>{
+  const t=e.target.closest('.tab'); if(!t)return;
+  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+  document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
+  t.classList.add('active'); $('page-'+t.dataset.page).classList.add('active');
+});
+
+// ===== 完整数据备份(训练记录 + 个人档案) =====
+const BKEY='fitness_last_backup';
+function renderBackupStat(){
+  const last=localStorage.getItem(BKEY);
+  const el=$('backupStat'), tip=$('backupTip');
+  if(!last){el.textContent='未备份';el.className='tag htag';return;}
+  const days=Math.floor((Date.now()-(+last))/864e5);
+  const d=new Date(+last).toLocaleDateString();
+  if(days<=0){el.textContent='今日已备份';el.className='tag htag ok-tag';}
+  else if(days<=7){el.textContent=days+' 天前备份';el.className='tag htag ok-tag';}
+  else{el.textContent=days+' 天未备份';el.className='tag htag warn-tag';
+       tip.innerHTML='已 <b style="color:var(--warn)">'+days+' 天</b>没有备份了(上次 '+d+'),建议现在导出一次以防数据丢失。';}
+}
+$('btnExport').onclick=()=>{
+  const snapshot={
+    app:'fitness-tracker', version:3,
+    exportedAt:new Date().toISOString(),
+    logs:logs,
+    profile:profile,
+    weightLog:weightLog
+  };
+  const blob=new Blob([JSON.stringify(snapshot,null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download='fitness_backup_'+today+'.json';a.click();
+  localStorage.setItem(BKEY,Date.now()); renderBackupStat();
+  toast('✅ 已导出完整备份');
+};
+$('btnImport').onclick=()=>$('fileImport').click();
+$('fileImport').onchange=e=>{
+  const f=e.target.files[0]; if(!f)return;
+  const r=new FileReader();
+  r.onload=()=>{try{
+    const d=JSON.parse(r.result);
+    if(Array.isArray(d)){ // 兼容旧版:纯 logs 数组
+      logs=d; save(); renderAll(); toast('✅ 已导入(旧版记录)');
+    }else if(d&&Array.isArray(d.logs)){ // 新版完整快照
+      logs=d.logs; save();
+      if(d.profile&&typeof d.profile==='object'){
+        profile=Object.assign(profile,d.profile);
+        bodyW=+profile.weight||65; saveProfile();
+        $('inpBodyW').value=profile.weight||''; $('inpHeight').value=profile.height||'';
+        $('inpAge').value=profile.age||''; $('inpSex').value=profile.sex||'f';
+        $('inpNick').value=profile.nick||'';
+      }
+      if(Array.isArray(d.weightLog)){ weightLog=d.weightLog; saveWeightLog(); }
+      renderAll(); refreshKcalHint(); toast('✅ 已恢复完整备份');
+    }else{ toast('文件格式无法识别'); }
+  }catch(err){toast('文件格式错误');}};
+  r.readAsText(f);
+};
+
+renderAll();
+refreshKcalHint();
+
+/* ==================== 云同步(Supabase + 账号系统) ====================
+   架构:local-first —— 本地 localStorage 为主(离线可用、秒开),
+   登录后数据按账号同步到云端表 fitness_data(user_id, data jsonb)。 */
+const SB_CFG_KEY='fitness_sb_cfg';
+// 内置默认云配置(anon/publishable key 为公开密钥,配合数据库 RLS 使用是安全的)
+const SB_DEFAULT={
+  url:'https://pngujoeyxrvutfxavsrd.supabase.co',
+  key:'sb_publishable_oQfkyvC7JSUzCOoc1P6kJw_vno4kNrQ'
+};
+let sb=null, sbUser=null, pushTimer=null;
+
+// 读取配置:优先本地自定义,否则用内置默认(便于分享后开箱即用)
+function loadSbCfg(){
+  try{ const c=JSON.parse(localStorage.getItem(SB_CFG_KEY)||'null'); if(c&&c.url&&c.key) return c; }catch(e){}
+  return SB_DEFAULT;
+}
+function initSupabase(){
+  const cfg=loadSbCfg();
+  if(cfg && cfg.url && cfg.key){ $('inpSbUrl').value=cfg.url; $('inpSbKey').value=cfg.key; }
+  if(!cfg||!cfg.url||!cfg.key){ setCloudUI('need-config'); return; }
+  if(!window.supabase){ setCloudUI('sdk-fail'); return; }
+  sb=window.supabase.createClient(cfg.url,cfg.key);
+  // 恢复已有会话
+  sb.auth.getSession().then(({data})=>{
+    if(data && data.session){ onSignedIn(data.session.user); }
+    else { setCloudUI('logged-out'); }
+  });
+  sb.auth.onAuthStateChange((_e,session)=>{
+    if(session && session.user){ onSignedIn(session.user); }
+    else { sbUser=null; setCloudUI('logged-out'); }
+  });
+}
+function setCloudUI(state,msg){
+  const dot=$('cloudDot'), m=$('cloudMsg'), tag=$('cloudTag');
+  const login=$('cloudLogin'), panel=$('cloudPanel');
+  dot.className='cloud-dot';
+  if(state==='signed-in'){
+    dot.classList.add('on'); tag.textContent='已同步'; tag.className='tag htag ok-tag';
+    m.textContent=msg||'已登录,数据自动云端同步'; login.style.display='none'; panel.style.display='';
+    $('cloudUser').textContent=sbUser?sbUser.email:'';
+  }else if(state==='syncing'){
+    dot.classList.add('on'); tag.textContent='同步中'; tag.className='tag htag';
+    m.textContent='正在同步…'; login.style.display='none'; panel.style.display='';
+  }else if(state==='error'){
+    dot.classList.add('err'); tag.textContent='同步异常'; tag.className='tag htag warn-tag';
+    m.textContent=msg||'同步出错,请检查网络或配置';
+  }else if(state==='need-config'){
+    tag.textContent='未配置'; tag.className='tag htag';
+    m.textContent='请先在下方「高级」里填入 Supabase 项目地址与 Key'; login.style.display='none'; panel.style.display='none';
+  }else if(state==='sdk-fail'){
+    dot.classList.add('err'); tag.textContent='离线'; tag.className='tag htag warn-tag';
+    m.textContent='未能加载云同步组件(需联网),当前仅本地可用'; login.style.display='none'; panel.style.display='none';
+  }else{ // logged-out
+    tag.textContent='未登录'; tag.className='tag htag';
+    m.textContent='登录后,数据自动云端同步、跨设备可用'; login.style.display=''; panel.style.display='none';
+  }
+}
+async function onSignedIn(user){
+  sbUser=user; setCloudUI('syncing');
+  try{ await cloudMerge(); setCloudUI('signed-in','已登录,数据自动云端同步'); }
+  catch(e){ setCloudUI('error','拉取云端数据失败:'+(e.message||e)); }
+}
+// 拉云端 → 与本地合并 → 回写本地 & 云端
+async function cloudMerge(){
+  const {data,error}=await sb.from('fitness_data').select('data').eq('user_id',sbUser.id).maybeSingle();
+  if(error) throw error;
+  const remote=(data&&data.data)?data.data:null;
+  if(remote){
+    // 合并 logs:按 id 去重,本地与云端取并集(保留较新版本)
+    const map={};
+    (remote.logs||[]).forEach(l=>map[l.id]=l);
+    (logs||[]).forEach(l=>map[l.id]=l); // 本地优先(视为更新)
+    logs=Object.values(map).sort((a,b)=>b.id-a.id);
+    // 档案:本地已填的字段优先,否则用云端
+    if(remote.profile){ profile=Object.assign({},remote.profile,pruneEmpty(profile)); bodyW=+profile.weight||65; }
+    // 体重历史:按日期去重合并(本地优先)
+    if(Array.isArray(remote.weightLog)){
+      const wmap={};
+      remote.weightLog.forEach(r=>{if(r&&r.date)wmap[r.date]=r;});
+      weightLog.forEach(r=>{if(r&&r.date)wmap[r.date]=r;});
+      weightLog=Object.values(wmap).sort((a,b)=>a.date<b.date?-1:1);
+      saveWeightLog();
+    }
+    save(); saveProfile(); syncProfileForm(); renderAll(); refreshKcalHint();
+  }
+  await cloudPush(true); // 把合并后的结果推回云端
+}
+function pruneEmpty(o){const r={};for(const k in o){const v=o[k];if(v!==''&&v!==0&&v!=null)r[k]=v;}return r;}
+function syncProfileForm(){
+  $('inpBodyW').value=profile.weight||''; $('inpHeight').value=profile.height||'';
+  $('inpAge').value=profile.age||''; $('inpSex').value=profile.sex||'f'; $('inpNick').value=profile.nick||'';
+}
+// 推送到云端(带防抖)
+function schedulePush(){ if(!sb||!sbUser)return; clearTimeout(pushTimer); pushTimer=setTimeout(()=>cloudPush(),1200); }
+async function cloudPush(silent){
+  if(!sb||!sbUser)return;
+  try{
+    const payload={ user_id:sbUser.id, data:{logs,profile,weightLog}, updated_at:new Date().toISOString() };
+    const {error}=await sb.from('fitness_data').upsert(payload,{onConflict:'user_id'});
+    if(error) throw error;
+    if(!silent) setCloudUI('signed-in','已同步 · '+new Date().toLocaleTimeString());
+  }catch(e){ setCloudUI('error','推送失败:'+(e.message||e)); }
+}
+
+// —— 事件绑定 ——
+$('cfgToggle').onclick=()=>{ const b=$('cfgBox'); b.style.display=b.style.display==='none'?'':'none'; };
+$('btnSaveCfg').onclick=()=>{
+  const url=$('inpSbUrl').value.trim(), key=$('inpSbKey').value.trim();
+  if(!url||!key){ toast('请填写完整的 URL 和 Key'); return; }
+  localStorage.setItem(SB_CFG_KEY,JSON.stringify({url,key}));
+  toast('配置已保存'); initSupabase();
+};
+
+// 邮箱格式校验
+function validEmail(s){ return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s); }
+// 把 Supabase 英文错误翻译成中文,并返回补救动作 {msg, action}
+function explainAuthError(e){
+  const raw=(e&&e.message)||String(e); const low=raw.toLowerCase();
+  if(/after (\d+) seconds/.test(low)){
+    const s=+RegExp.$1; return {msg:'操作太频繁,请 '+s+' 秒后再试',cooldown:s};
+  }
+  if(/only request this after/.test(low)) return {msg:'操作太频繁,请稍等几秒再试',cooldown:15};
+  if(/already registered|already exists|user already/.test(low)) return {msg:'该邮箱已注册,已为你切到登录',action:'toLogin'};
+  if(/email not confirmed|not confirmed/.test(low)) return {msg:'邮箱还没验证,请查收验证邮件',action:'resend'};
+  if(/invalid login credentials|invalid credentials/.test(low)) return {msg:'邮箱或密码错误,请检查后重试'};
+  if(/invalid api key|api key/.test(low)) return {msg:'云配置的 Key 无效,请在「⚙️高级」检查或改用 Legacy key',action:'cfg'};
+  if(/password should be|password.*6/.test(low)) return {msg:'密码至少 6 位'};
+  if(/invalid email|email.*invalid/.test(low)) return {msg:'邮箱格式不正确'};
+  if(/rate limit|too many/.test(low)) return {msg:'请求过多,请稍后再试',cooldown:20};
+  if(/failed to fetch|networkerror|load failed/.test(low)) return {msg:'网络连接失败,请检查网络(公司网络可能拦截)',action:'cfg'};
+  if(/for security purposes/.test(low)) return {msg:'出于安全限制,请稍等几秒再试',cooldown:15};
+  return {msg:raw};
+}
+// 按钮 loading + 倒计时禁用
+function setBtnBusy(btn,busy,txt){ btn.disabled=busy; if(busy){btn.dataset.old=btn.textContent;btn.textContent=txt||'处理中…';}else if(btn.dataset.old){btn.textContent=btn.dataset.old;} }
+function cooldownBtn(btn,sec){
+  let n=sec; const base=btn.dataset.old||btn.textContent; btn.disabled=true;
+  const t=setInterval(()=>{ btn.textContent=base+' ('+n+'s)'; if(--n<0){clearInterval(t);btn.disabled=false;btn.textContent=base;} },1000);
+  btn.textContent=base+' ('+n+'s)';
+}
+// 统一处理 auth 结果
+function handleAuthError(e,btn){
+  const r=explainAuthError(e);
+  toast('⚠️ '+r.msg);
+  if(r.action==='toLogin'){ /* 已在登录框,提示即可 */ }
+  else if(r.action==='resend' && sb){ resendConfirm(); }
+  else if(r.action==='cfg'){ $('cfgBox').style.display=''; }
+  if(r.cooldown && btn){ btn.dataset.old=btn.dataset.old||btn.textContent; cooldownBtn(btn,r.cooldown); }
+}
+async function resendConfirm(){
+  const email=$('inpEmail').value.trim(); if(!sb||!validEmail(email))return;
+  try{ await sb.auth.resend({type:'signup',email}); toast('📧 验证邮件已重新发送,请查收'); }catch(e){}
+}
+// 常见邮箱域名拼写纠错
+const MAIL_DOMAINS=['gmail.com','qq.com','163.com','126.com','outlook.com','hotmail.com','foxmail.com','sina.com','yahoo.com','icloud.com','139.com'];
+function _lev(a,b){const m=a.length,n=b.length,d=[...Array(m+1)].map((_,i)=>[i,...Array(n).fill(0)]);for(let j=0;j<=n;j++)d[0][j]=j;for(let i=1;i<=m;i++)for(let j=1;j<=n;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[m][n];}
+function suggestDomain(email){const at=email.lastIndexOf('@');if(at<0)return null;const dom=email.slice(at+1).toLowerCase();if(!dom||MAIL_DOMAINS.includes(dom))return null;let best=null,bd=99;for(const d of MAIL_DOMAINS){const dist=_lev(dom,d);if(dist<bd){bd=dist;best=d;}}if(best&&bd>0&&bd<=2)return email.slice(0,at+1)+best;return null;}
+// ===== Tab 式登录/注册 =====
+let authTab='login';          // 'login' | 'signup'
+let verifyMode='invite';      // 'invite' | 'email',注册时默认邀请码
+function applyVerifyMode(){
+  const isInv=verifyMode==='invite';
+  $('segInvite').classList.toggle('active',isInv);
+  $('segEmail').classList.toggle('active',!isInv);
+  // 邀请码框只在「注册页 + 邀请码方式」时显示
+  $('rowInvite').style.display=(authTab==='signup'&&isInv)?'':'none';
+}
+function setVerifyMode(v){ verifyMode=v; applyVerifyMode(); checkMail(); }
+$('segInvite').onclick=()=>setVerifyMode('invite');
+$('segEmail').onclick=()=>setVerifyMode('email');
+// 切换 登录/注册 页
+function setAuthTab(tab){
+  authTab=tab;
+  const isSignup=tab==='signup';
+  $('tabLogin').classList.toggle('active',!isSignup);
+  $('tabSignup').classList.toggle('active',isSignup);
+  // 注册页专属:二次确认邮箱 + 验证方式
+  $('rowEmail2').style.display=isSignup?'':'none';
+  $('signupExtra').style.display=isSignup?'':'none';
+  // 按钮:登录页显示登录键,注册页显示注册键
+  $('btnLogin').style.display=isSignup?'none':'';
+  $('btnSignup').style.display=isSignup?'':'none';
+  // 提示文案
+  const tip=$('loginTip');
+  if(tip) tip.textContent=isSignup
+    ? '首次使用请创建账号:填写邮箱与密码,默认用邀请码验证(向分享者索取),也可切换为邮箱验证。数据按账号隔离,朋友各自注册互不影响。'
+    : '老用户直接登录。忘了有没有注册?点上方「注册」创建账号即可。';
+  $('inpPwd').setAttribute('autocomplete',isSignup?'new-password':'current-password');
+  $('mailHint').style.display='none';
+  applyVerifyMode();
+  checkMail();
+}
+$('tabLogin').onclick=()=>setAuthTab('login');
+$('tabSignup').onclick=()=>setAuthTab('signup');
+function checkMail(){
+  const el=$('mailHint');const email=$('inpEmail').value.trim();
+  if(authTab!=='signup'||!email){el.style.display='none';return;}
+  if(!validEmail(email)){el.style.display='none';return;}
+  const sug=suggestDomain(email);
+  const e2=$('inpEmail2').value.trim();
+  if(sug){el.className='mail-hint warn';el.style.display='';el.innerHTML='是不是想输 <b id="mailFix">'+sug+'</b>?点击可自动修正';const b=$('mailFix');if(b)b.onclick=()=>{$('inpEmail').value=sug;$('inpEmail2').value='';checkMail();$('inpEmail2').focus();};return;}
+  if(e2&&e2!==email){el.className='mail-hint warn';el.style.display='';el.textContent='两次输入的邮箱不一致';return;}
+  if(e2&&e2===email){el.className='mail-hint ok';el.style.display='';el.textContent='✓ 邮箱已确认';return;}
+  el.style.display='none';
+}
+['inpEmail','inpEmail2'].forEach(id=>{const n=$(id);if(n)n.addEventListener('input',checkMail);});
+// 向 Supabase 校验邀请码(码存在 invite_codes 表,前端只读)
+async function checkInvite(code){
+  if(!sb) return false;
+  code=(code||'').trim();
+  if(!code) return false;
+  try{
+    const {data,error}=await sb.from('invite_codes').select('code,active').eq('code',code).eq('active',true).maybeSingle();
+    if(error) throw error;
+    return !!data;
+  }catch(e){ throw e; }
+}
+$('btnSignup').onclick=async()=>{
+  if(!sb){ toast('云同步未就绪,请检查配置'); $('cfgBox').style.display=''; return; }
+  const email=$('inpEmail').value.trim(), email2=$('inpEmail2').value.trim(), password=$('inpPwd').value; const btn=$('btnSignup');
+  if(!validEmail(email)){ toast('⚠️ 请输入正确的邮箱'); $('inpEmail').focus(); return; }
+  const sug=suggestDomain(email);
+  if(sug){ toast('⚠️ 邮箱域名可能拼错了,是不是 '+sug+'?'); checkMail(); $('inpEmail').focus(); return; }
+  if(email!==email2){ toast('⚠️ 两次输入的邮箱不一致,请核对'); checkMail(); $('inpEmail2').focus(); return; }
+  if(password.length<6){ toast('⚠️ 密码至少 6 位'); $('inpPwd').focus(); return; }
+  // 邀请码模式:先校验邀请码
+  if(verifyMode==='invite'){
+    const code=$('inpInvite').value.trim();
+    if(!code){ toast('⚠️ 请输入邀请码'); $('inpInvite').focus(); return; }
+    setBtnBusy(btn,true,'校验邀请码…');
+    try{
+      const ok=await checkInvite(code);
+      if(!ok){ setBtnBusy(btn,false); toast('❌ 邀请码不正确或已停用'); $('inpInvite').focus(); return; }
+    }catch(e){ setBtnBusy(btn,false); handleAuthError(e,btn); return; }
+  }
+  setBtnBusy(btn,true,'注册中…');
+  try{
+    const {data,error}=await sb.auth.signUp({email,password});
+    if(error) throw error;
+    // 已存在的邮箱重复注册,Supabase 有时不报错但返回空 identities
+    if(data && data.user && data.user.identities && data.user.identities.length===0){
+      toast('该邮箱已注册,请直接登录'); setBtnBusy(btn,false); setAuthTab('login'); return;
+    }
+    setBtnBusy(btn,false);
+    if(verifyMode==='email' && !data.session){
+      toast('✅ 注册成功,请查收验证邮件并点击链接激活后登录'); setAuthTab('login');
+    }else if(data.session){
+      toast('✅ 注册成功,已自动登录');
+    }else{
+      toast('✅ 注册成功,请登录'); setAuthTab('login');
+    }
+  }catch(e){ setBtnBusy(btn,false); handleAuthError(e,btn); }
+};
+$('btnLogin').onclick=async()=>{
+  if(!sb){ toast('云同步未就绪,请检查配置'); $('cfgBox').style.display=''; return; }
+  const email=$('inpEmail').value.trim(), password=$('inpPwd').value; const btn=$('btnLogin');
+  if(!validEmail(email)){ toast('⚠️ 请输入正确的邮箱'); $('inpEmail').focus(); return; }
+  if(!password){ toast('⚠️ 请输入密码'); $('inpPwd').focus(); return; }
+  setBtnBusy(btn,true,'登录中…');
+  try{
+    const {error}=await sb.auth.signInWithPassword({email,password});
+    if(error) throw error;
+    setBtnBusy(btn,false);
+  }catch(e){ setBtnBusy(btn,false); handleAuthError(e,btn); }
+};
+setAuthTab('login'); // 默认进登录页
+$('btnLogout').onclick=async()=>{ if(sb) await sb.auth.signOut(); toast('已退出登录'); };
+$('btnSync').onclick=async()=>{ if(!sb||!sbUser){toast('请先登录');return;} setCloudUI('syncing'); try{await cloudMerge();setCloudUI('signed-in','已同步 · '+new Date().toLocaleTimeString());toast('✅ 已同步');}catch(e){setCloudUI('error','同步失败:'+(e.message||e));} };
+
+/* ==================== AI 教练(DeepSeek 经 Supabase Edge Function) ====================
+   前端不持有任何 API key。请求发往你自己部署的 Edge Function「ai-coach」,
+   密钥存在该函数的环境变量里(见文末部署说明)。 */
+const AI_LIMIT_KEY='fitness_ai_quota';   // 每日调用次数限制,防止免费额度被刷爆
+const AI_DAILY_MAX=20;
+function aiQuotaLeft(){
+  try{ const q=JSON.parse(localStorage.getItem(AI_LIMIT_KEY)||'null'); if(q&&q.date===today) return AI_DAILY_MAX-q.used; }catch(e){}
+  return AI_DAILY_MAX;
+}
+function aiBumpQuota(){
+  let q={date:today,used:0}; try{ const o=JSON.parse(localStorage.getItem(AI_LIMIT_KEY)||'null'); if(o&&o.date===today)q=o; }catch(e){}
+  q.used++; localStorage.setItem(AI_LIMIT_KEY,JSON.stringify(q));
+}
+// 汇总最近训练记录,作为给模型的上下文
+function buildTrainingContext(){
+  const recent=[...logs].sort((a,b)=>(a.date<b.date?1:-1)).slice(0,25);
+  const lines=recent.map(l=> l.type==='strength'
+    ? `${l.date} 力量 ${l.name} ${l.sets}组×${l.reps}次@${l.weight}kg`
+    : `${l.date} 有氧 ${l.name} ${l.duration}分钟${l.distance?(' '+l.distance+'km'):''}`);
+  const p=profile||{};
+  const prof=`身高${p.height||'?'}cm 体重${p.weight||'?'}kg 年龄${p.age||'?'} 性别${p.sex==='m'?'男':'女'} 目标${p.goal==='gain'?'增肌':p.goal==='lose'?'减脂':'保持'}`;
+  return { profile:prof, recent:lines };
+}
+function setAIQuick(q){ $('aiInput').value=q; }
+document.querySelectorAll('#aiQuick .chip-btn').forEach(b=>{
+  b.onclick=()=>{ setAIQuick(b.dataset.q); $('aiInput').focus(); };
+});
+async function askAICoach(){
+  const btn=$('btnAskAI'), out=$('aiOut'), tip=$('aiSetupTip');
+  const q=$('aiInput').value.trim();
+  if(!q){ toast('⚠️ 先输入你想问的内容'); $('aiInput').focus(); return; }
+  if(!sb){ toast('AI 教练需要云端配置,请先在「云同步」里就绪'); return; }
+  // 未登录直接拦下,不发请求(AI 教练需要登录后才能用)
+  let _sess=null;
+  try{ const r=await sb.auth.getSession(); _sess=r&&r.data&&r.data.session; }catch(_){}
+  if(!_sess){
+    out.style.display='none';
+    tip.style.display='';
+    tip.innerHTML='🔒 <b>请先登录再使用 AI 教练。</b>登录后就能结合你的训练记录和资料生成个性化建议。';
+    toast('🔒 请先登录再使用 AI 教练');
+    return;
+  }
+  if(aiQuotaLeft()<=0){ toast('今日 AI 次数已用完('+AI_DAILY_MAX+' 次),明天再来'); return; }
+  tip.style.display='none';
+  out.style.display=''; out.className='ai-out'; out.textContent='AI 教练思考中…';
+  setBtnBusy(btn,true,'思考中…');
+  const ctx=buildTrainingContext();
+  try{
+    // 调用你部署的 Edge Function,函数内部再去请求 DeepSeek(密钥在函数环境变量)
+    const {data,error}=await sb.functions.invoke('ai-coach',{ body:{ question:q, profile:ctx.profile, recent:ctx.recent } });
+    if(error) throw error;
+    const answer=(data&&(data.answer||data.text||data.reply))||'';
+    if(!answer) throw new Error('empty');
+    out.textContent=answer;
+    aiBumpQuota();
+    toast('✅ 已生成('+aiQuotaLeft()+' 次剩余)');
+  }catch(e){
+    out.style.display='none';
+    tip.style.display='';
+    // 尽量取出后端返回的状态码与错误文案,给出精准提示
+    let status=0, serverMsg='';
+    try{
+      const ctxObj=e&&(e.context||e);
+      status=(ctxObj&&(ctxObj.status||ctxObj.statusCode))||0;
+      const body=ctxObj&&(ctxObj.body||ctxObj.error);
+      if(typeof body==='string') serverMsg=body;
+      else if(body&&body.error) serverMsg=body.error;
+      else if(e&&e.message) serverMsg=e.message;
+    }catch(_){}
+    const blob=((serverMsg||'')+' '+status).toLowerCase();
+    if(status===401||blob.includes('登录')||blob.includes('身份凭证')){
+      tip.innerHTML='🔒 <b>请先登录再使用 AI 教练。</b>登录状态可能已过期,请重新登录后再试。';
+    }else if(status===402||blob.includes('balance')||blob.includes('余额')||blob.includes('insufficient')){
+      tip.innerHTML='💳 <b>AI 服务额度不足。</b>DeepSeek 账户余额已用完,请充值后再试。';
+    }else if(status===429){
+      tip.innerHTML='⏳ <b>请求太频繁。</b>稍等片刻再问,或明天再来。';
+    }else if(status===500&&blob.includes('deepseek_api_key')){
+      tip.innerHTML='⚙️ <b>服务端未配置密钥。</b>请在 Supabase 的 Edge Function 里补上 <b>DEEPSEEK_API_KEY</b> 后再试。';
+    }else if(blob.includes('failed to fetch')||blob.includes('networkerror')||blob.includes('cors')){
+      tip.innerHTML='🌐 <b>连不上服务。</b>请确认用 <b>https 网址</b>(如 Netlify 部署地址)打开,而不是本地 file:// 文件。';
+    }else{
+      tip.innerHTML='⚙️ <b>AI 教练暂时不可用。</b>'+(serverMsg?('错误信息:'+serverMsg):'请稍后再试,或检查 Edge Function 是否已部署。');
+    }
+  }
+  setBtnBusy(btn,false);
+}
+$('btnAskAI').onclick=askAICoach;
+
+initSupabase();
+</script>
+</body>
+</html>

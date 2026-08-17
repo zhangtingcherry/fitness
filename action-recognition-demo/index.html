@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>动作识别 · 效果评估 Demo</title>
+<style>
+  :root{--bg:#0e1116;--card:#161b22;--card2:#1c232d;--line:#2a323d;--txt:#e6edf3;--sub:#8b98a5;
+    --accent:#4f8cff;--ok:#22c55e;--warn:#f59e0b;--bad:#ef4444;--chip:#212a36}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC",sans-serif;background:var(--bg);color:var(--txt);padding-bottom:60px}
+  header{padding:18px 20px;border-bottom:1px solid var(--line);position:sticky;top:0;background:rgba(14,17,22,.9);backdrop-filter:blur(10px);z-index:10}
+  header h1{margin:0;font-size:18px}
+  header .sub{color:var(--sub);font-size:12px;margin-top:3px}
+  .wrap{max-width:820px;margin:0 auto;padding:18px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:16px}
+  .card h2{margin:0 0 6px;font-size:15px;display:flex;align-items:center;gap:8px}
+  .card .desc{color:var(--sub);font-size:12px;margin-bottom:14px;line-height:1.6}
+  .step{display:inline-block;width:22px;height:22px;line-height:22px;text-align:center;border-radius:50%;background:var(--accent);color:#fff;font-size:12px;font-weight:700}
+  .samples{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .sample{background:var(--card2);border:2px solid var(--line);border-radius:12px;padding:14px 10px;text-align:center;cursor:pointer;transition:.15s}
+  .sample:hover{border-color:var(--accent)}
+  .sample.sel{border-color:var(--accent);background:#4f8cff18}
+  .sample .em{font-size:32px}
+  .sample .nm{font-size:13px;font-weight:600;margin-top:6px}
+  .sample .gt{font-size:11px;color:var(--sub);margin-top:2px}
+  .btn{border:none;border-radius:10px;padding:11px 16px;font-size:14px;font-weight:600;cursor:pointer;width:100%}
+  .btn-primary{background:var(--accent);color:#fff}
+  .btn-primary:disabled{opacity:.4;cursor:not-allowed}
+  .result{margin-top:14px}
+  .tagrow{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;background:var(--card2);border-radius:10px;margin-bottom:8px}
+  .tagrow .k{font-size:13px;color:var(--sub)}
+  .tagrow .v{font-size:14px;font-weight:600}
+  .conf{font-size:12px;color:var(--accent);margin-left:8px}
+  .badge{font-size:11px;padding:2px 8px;border-radius:5px;margin-left:6px}
+  .badge.ok{background:#22c55e22;color:var(--ok)}
+  .badge.bad{background:#ef444422;color:var(--bad)}
+  .metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+  .metric{background:var(--card2);border-radius:12px;padding:14px 8px;text-align:center}
+  .metric .n{font-size:22px;font-weight:700}
+  .metric .l{font-size:11px;color:var(--sub);margin-top:3px}
+  .n.g{color:var(--ok)}.n.y{color:var(--warn)}.n.r{color:var(--bad)}
+  .cm{border-collapse:collapse;width:100%;font-size:12px;margin-top:6px}
+  .cm td,.cm th{border:1px solid var(--line);padding:6px 8px;text-align:center}
+  .cm th{background:var(--chip);color:var(--sub)}
+  .cm .diag{background:#22c55e22;font-weight:700;color:var(--ok)}
+  .cm .err{background:#ef444422;color:var(--bad);font-weight:700}
+  .blind{background:#ef444412;border:1px solid #ef444455;border-radius:10px;padding:12px;margin-top:10px;font-size:13px;line-height:1.7}
+  .muted{color:var(--sub);font-size:12px}
+  .progress{height:6px;background:var(--card2);border-radius:3px;overflow:hidden;margin-top:10px}
+  .progress .bar{height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--ok));transition:width .1s}
+  .hint{background:var(--chip);border-radius:8px;padding:8px 12px;font-size:12px;color:var(--sub);margin-top:10px;line-height:1.6}
+</style>
+</head>
+<body>
+<header>
+  <h1>🎬 训练动作多模态识别 · 效果评估 Demo</h1>
+  <div class="sub">演示原型 · 模拟「打标 → 评测 → 盲区发现」完整链路(非真实模型推理)</div>
+</header>
+
+<div class="wrap">
+
+  <div class="card">
+    <h2><span class="step">1</span> 选择一段训练视频(样本)</h2>
+    <div class="desc">真实场景为用户上传视频;此处用预置样本模拟。每个样本带有「人工标注真值(GT)」用于后续评测。</div>
+    <div class="samples" id="samples"></div>
+  </div>
+
+  <div class="card">
+    <h2><span class="step">2</span> 运行多模态识别</h2>
+    <div class="desc">模拟视觉模型识别动作类别、目标部位、完成次数与动作标准度,并输出置信度。</div>
+    <button class="btn btn-primary" id="runBtn" disabled>▶ 运行识别</button>
+    <div class="progress" id="prog" style="display:none"><div class="bar" id="progBar"></div></div>
+    <div class="result" id="tagResult"></div>
+  </div>
+
+  <div class="card">
+    <h2><span class="step">3</span> 效果评估看板</h2>
+    <div class="desc">累计所有已识别样本,自动对比人工标注,计算核心指标。这是产品的核心:让识别效果可量化、可迭代。</div>
+    <div class="metrics">
+      <div class="metric"><div class="n" id="mAcc">–</div><div class="l">动作分类准确率</div></div>
+      <div class="metric"><div class="n" id="mRecall">–</div><div class="l">计数召回率</div></div>
+      <div class="metric"><div class="n" id="mErr">–</div><div class="l">误判率</div></div>
+      <div class="metric"><div class="n" id="mCov">–</div><div class="l">已评测样本</div></div>
+    </div>
+    <div class="hint">Go 标准:分类准确率 ≥ 90% · 计数召回率 ≥ 85% · 误判率 ≤ 5%</div>
+
+    <h2 style="margin-top:18px">混淆矩阵(动作分类)</h2>
+    <div id="cmBox"><div class="muted">运行识别后生成…</div></div>
+
+    <div id="blindBox"></div>
+    <button class="btn btn-primary" id="resetBtn" style="margin-top:14px;background:var(--chip)">重置评测数据</button>
+  </div>
+
+  <div class="card">
+    <h2>💡 这个 Demo 想说明什么</h2>
+    <div class="desc" style="margin:0">
+      它模拟的不是"训一个模型",而是一个 <b>AI 产品经理的完整工作链路</b>:<br>
+      ① 定义标签体系(动作/部位/计数/标准度)→ ② 让模型打标并给置信度 → ③ 用人工标注做 ground truth 算准召/误判 → ④ 通过混淆矩阵发现"识别盲区"(哪些动作最容易被认错)→ ⑤ 指导下一步优化方向。<br>
+      对应岗位 JD:多模态内容理解、标签体系设计、AI 识别效果评估体系。
+    </div>
+  </div>
+
+</div>
+
+<script>
+// 预置样本:name=动作真值, muscle=部位, repsGT=真实次数, quality=标准度真值
+const SAMPLES=[
+  {id:'s1',emoji:'🏋️',name:'卧推',muscle:'胸',repsGT:12,quality:'标准'},
+  {id:'s2',emoji:'🦵',name:'深蹲',muscle:'腿',repsGT:10,quality:'轻微代偿'},
+  {id:'s3',emoji:'💪',name:'弯举',muscle:'手臂',repsGT:15,quality:'标准'},
+  {id:'s4',emoji:'🔙',name:'硬拉',muscle:'背',repsGT:8,quality:'明显错误'},
+  {id:'s5',emoji:'🎯',name:'肩推',muscle:'肩',repsGT:12,quality:'标准'},
+  {id:'s6',emoji:'🔥',name:'平板支撑',muscle:'核心',repsGT:1,quality:'标准'},
+];
+// 动作全集(用于混淆矩阵 & 模拟误判)
+const CLASSES=['卧推','深蹲','弯举','硬拉','肩推','平板支撑'];
+// 模拟"模型易混淆对":硬拉常被误认成深蹲,肩推偶被误认成卧推
+const CONFUSE={'硬拉':'深蹲','肩推':'卧推'};
+
+let selected=null;
+// 评测累计数据:{pred, gt, repsPred, repsGT, qualityPred, qualityGT}
+let evalData=JSON.parse(localStorage.getItem('demo_eval')||'[]');
+const $=id=>document.getElementById(id);
+const save=()=>localStorage.setItem('demo_eval',JSON.stringify(evalData));
+
+function renderSamples(){
+  $('samples').innerHTML=SAMPLES.map(s=>
+    `<div class="sample ${selected===s.id?'sel':''}" data-id="${s.id}">
+      <div class="em">${s.emoji}</div><div class="nm">${s.name}</div>
+      <div class="gt">GT:${s.muscle} · ${s.repsGT===1?'时长类':s.repsGT+'次'}</div>
+    </div>`).join('');
+}
+$('samples').addEventListener('click',e=>{
+  const c=e.target.closest('.sample'); if(!c)return;
+  selected=c.dataset.id; renderSamples(); $('runBtn').disabled=false; $('tagResult').innerHTML='';
+});
+
+// 模拟推理:按概率产生识别结果(含可能误判)
+function infer(s){
+  // 分类:易混淆动作有 55% 概率被认错(演示盲区),其余 92% 正确
+  let predName=s.name;
+  const isConfuse=CONFUSE[s.name];
+  const r=Math.random();
+  if(isConfuse && r<0.55) predName=CONFUSE[s.name];
+  else if(!isConfuse && r<0.08) predName=CLASSES[Math.floor(Math.random()*CLASSES.length)];
+  // 计数:±1~2 误差
+  let repsPred=s.repsGT;
+  if(s.repsGT>1){ repsPred=s.repsGT + (Math.random()<0.3? (Math.random()<0.5?-1:1) : 0); }
+  // 标准度:80% 正确
+  const qOpts=['标准','轻微代偿','明显错误'];
+  let qPred=s.quality;
+  if(Math.random()<0.2) qPred=qOpts[Math.floor(Math.random()*3)];
+  const conf=(0.72+Math.random()*0.26).toFixed(2);
+  return {predName,repsPred,qPred,conf};
+}
+
+$('runBtn').addEventListener('click',()=>{
+  const s=SAMPLES.find(x=>x.id===selected); if(!s)return;
+  $('runBtn').disabled=true; $('prog').style.display='block';
+  let p=0; const t=setInterval(()=>{
+    p+=8; $('progBar').style.width=Math.min(p,100)+'%';
+    if(p>=100){clearInterval(t); $('prog').style.display='none'; $('runBtn').disabled=false; showResult(s);}
+  },40);
+});
+
+function showResult(s){
+  const out=infer(s);
+  const clsOk=out.predName===s.name;
+  const repsOk=Math.abs(out.repsPred-s.repsGT)<=(s.repsGT>1?1:0);
+  const qOk=out.qPred===s.quality;
+  $('tagResult').innerHTML=`
+    <div class="tagrow"><span class="k">动作类别</span><span class="v">${out.predName}<span class="conf">置信度 ${out.conf}</span>
+      <span class="badge ${clsOk?'ok':'bad'}">${clsOk?'✓ 与GT一致':'✗ 误判(GT:'+s.name+')'}</span></span></div>
+    <div class="tagrow"><span class="k">目标部位</span><span class="v">${s.muscle}<span class="badge ok">映射</span></span></div>
+    <div class="tagrow"><span class="k">完成次数</span><span class="v">${s.repsGT>1?out.repsPred+' 次':'时长类'}
+      ${s.repsGT>1?'<span class="badge '+(repsOk?'ok':'bad')+'">'+(repsOk?'✓':'✗ GT:'+s.repsGT)+'</span>':''}</span></div>
+    <div class="tagrow"><span class="k">动作标准度</span><span class="v">${out.qPred}
+      <span class="badge ${qOk?'ok':'bad'}">${qOk?'✓':'✗ GT:'+s.quality}</span></span></div>`;
+  // 累计评测
+  evalData.push({gt:s.name,pred:out.predName,repsGT:s.repsGT,repsPred:out.repsPred,isReps:s.repsGT>1});
+  save(); renderMetrics();
+}
+
+function renderMetrics(){
+  if(!evalData.length){
+    ['mAcc','mRecall','mErr','mCov'].forEach(i=>$(i).textContent='–');
+    $('cmBox').innerHTML='<div class="muted">运行识别后生成…</div>';
+    $('blindBox').innerHTML=''; return;
+  }
+  const n=evalData.length;
+  const correct=evalData.filter(d=>d.pred===d.gt).length;
+  const acc=(correct/n*100);
+  const err=((n-correct)/n*100);
+  const repsRows=evalData.filter(d=>d.isReps);
+  const repsOkN=repsRows.filter(d=>Math.abs(d.repsPred-d.repsGT)<=1).length;
+  const recall=repsRows.length?(repsOkN/repsRows.length*100):100;
+  const color=(v,g,y)=>v>=g?'g':(v>=y?'y':'r');
+  $('mAcc').className='n '+color(acc,90,75); $('mAcc').textContent=acc.toFixed(0)+'%';
+  $('mRecall').className='n '+color(recall,85,70); $('mRecall').textContent=recall.toFixed(0)+'%';
+  $('mErr').className='n '+(err<=5?'g':(err<=15?'y':'r')); $('mErr').textContent=err.toFixed(0)+'%';
+  $('mCov').className='n'; $('mCov').textContent=n;
+  // 混淆矩阵
+  const mat={}; CLASSES.forEach(g=>{mat[g]={}; CLASSES.forEach(p=>mat[g][p]=0);});
+  evalData.forEach(d=>{ if(mat[d.gt]&&mat[d.gt][d.pred]!==undefined) mat[d.gt][d.pred]++; });
+  let html='<table class="cm"><tr><th>GT\\预测</th>'+CLASSES.map(c=>'<th>'+c+'</th>').join('')+'</tr>';
+  CLASSES.forEach(g=>{
+    html+='<tr><th>'+g+'</th>'+CLASSES.map(p=>{
+      const v=mat[g][p]; const cls=v===0?'':(g===p?'diag':'err');
+      return '<td class="'+cls+'">'+(v||'')+'</td>';
+    }).join('')+'</tr>';
+  });
+  html+='</table>';
+  $('cmBox').innerHTML=html;
+  // 盲区发现:找误判最多的 GT->pred
+  let worst=null;
+  CLASSES.forEach(g=>CLASSES.forEach(p=>{ if(g!==p&&mat[g][p]>0){ if(!worst||mat[g][p]>worst.c) worst={g,p,c:mat[g][p]}; }}));
+  if(worst){
+    $('blindBox').innerHTML=`<div class="blind">🔍 <b>识别盲区发现:</b>「${worst.g}」被误识别为「${worst.p}」共 ${worst.c} 次,是当前最大混淆点。<br>
+      <b>产品建议:</b>该动作起始姿态与「${worst.p}」相似,建议补充该动作的难例样本、增加起始帧/发力肌群的判别特征,并在下一轮评测中重点复核。</div>`;
+  }else{
+    $('blindBox').innerHTML='<div class="blind" style="background:#22c55e12;border-color:#22c55e55;color:#22c55e">✓ 暂未发现显著误判集中点,识别表现良好。</div>';
+  }
+}
+$('resetBtn').addEventListener('click',()=>{ if(confirm('清空评测累计数据?')){ evalData=[]; save(); renderMetrics(); }});
+
+renderSamples(); renderMetrics();
+</script>
+</body>
+</html>

@@ -1,0 +1,24 @@
+# 依赖 / 构建产物(本项目为单文件应用,通常用不到,预留)
+node_modules/
+dist/
+build/
+
+# 环境变量与密钥 —— 绝对不能提交
+.env
+.env.*
+*.key
+*secret*
+service_role*
+
+# 编辑器 / 系统杂项
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.swp
+*~
+
+# 日志与临时文件
+*.log
+.tmp/
+_f.js
