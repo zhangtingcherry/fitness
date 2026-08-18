@@ -23,16 +23,34 @@
      → 结构化 JSON 输出
 ```
 
-## 输出示例(真实运行结果)
+## 输出示例(单视频端到端验证)
 
-一段 1280×720 / 30fps / 7.1s 的深蹲视频,实测输出:
+以一段 1280×720 / 30fps / 7.1s 的深蹲视频作为验证样本,完整跑通「抽帧 → 姿态估计 → 计数 → 结构化输出」的推理链路,输出如下:
 
-- **完成次数**:2 次
-- **标准率**:100%
-- **帧检出率**:100%
-- **明细**:第 1 次 down_time 2.0s(最低点膝角 46.4°)、第 2 次 5.07s(74.5°)
+```json
+{
+  "count": 2,
+  "reps": [
+    { "index": 1, "down_time": 2.00, "min_knee_angle": 46.4, "is_standard": true },
+    { "index": 2, "down_time": 5.07, "min_knee_angle": 74.5, "is_standard": true }
+  ],
+  "video_meta": { "width": 1280, "height": 720, "fps": 30, "duration": 7.1 }
+}
+```
 
-结构化结果字段:`count / standard_count / standard_rate / reps[{index, down_time, min_knee_angle, is_standard}] / detect_rate / video_meta`,可直接对接下游评测。
+关键在于:**每一次计数都可追溯到具体帧、时间戳与关节角度**,而非黑盒地给出一个数字,因此结果可人工核对、阈值可调优、误差可定位。
+
+> ⚠️ 此为**单视频的端到端方法验证**,用于证明推理链路可跑通、结果可解释,不代表统计意义上的准确率。要给出有说服力的量化指标,需构建带人工标注真值的多场景评测集(见下)。
+
+## 评测计划(下一步)
+
+将"跑通"推进为"可信",计划从单视频验证扩展为评测集驱动:
+
+- **样本扩充**:采集不同机位、体型、深蹲深度、光照条件的视频,并人工标注每段的真实次数与标准度作为真值。
+- **量化指标**:计算计数准确率(识别次数 vs 真值,含 MAE)、漏检率、误检率,以及标准度判定与人工判定的一致性。
+- **阈值调优**:基于评测集回归膝角阈值(`SQUAT_KNEE_ANGLE_DOWN/UP`、`STANDARD_DEPTH_KNEE_ANGLE`),在准确率与鲁棒性之间取平衡。
+
+结构化结果字段:`count / standard_count / standard_rate / reps[{index, down_time, min_knee_angle, is_standard}] / detect_rate / video_meta`,可直接对接上述评测流程。
 
 ## 目录结构
 
