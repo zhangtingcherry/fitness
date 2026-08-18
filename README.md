@@ -27,7 +27,7 @@
 
 ## 二、深蹲动作识别 Demo:基于真实推理的动作计数与评估
 
-**代码与说明**:`./action-recognition-demo` · 运行方式:命令行 `python analyze.py` 或网页版 Gradio
+**在线体验**：https://atction-recognition.netlify.app · **代码与说明**:`./action-recognition-demo` · **运行方式**:命令行 `python analyze.py` 或网页版 Gradio
 
 ### 问题背景
 健身记录依赖人工计数,存在效率低、准确性差的问题。目标是通过视频自动识别深蹲的完成次数、每次动作的标准度及对应时间戳。
