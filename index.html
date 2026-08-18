@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>深蹲动作识别 · 真实模型推理 Demo</title>
+<style>
+  :root{--bg:#0e1116;--card:#161b22;--card2:#1c232d;--line:#2a323d;--txt:#e6edf3;--sub:#8b98a5;
+    --accent:#4f8cff;--ok:#22c55e;--warn:#f59e0b;--bad:#ef4444;--chip:#212a36}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC",sans-serif;background:var(--bg);color:var(--txt);padding-bottom:60px}
+  header{padding:18px 20px;border-bottom:1px solid var(--line);position:sticky;top:0;background:rgba(14,17,22,.9);backdrop-filter:blur(10px);z-index:10}
+  header h1{margin:0;font-size:18px}
+  header .sub{color:var(--sub);font-size:12px;margin-top:3px}
+  .wrap{max-width:820px;margin:0 auto;padding:18px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:16px}
+  .card h2{margin:0 0 6px;font-size:15px;display:flex;align-items:center;gap:8px}
+  .card .desc{color:var(--sub);font-size:12px;margin-bottom:14px;line-height:1.6}
+  .step{display:inline-block;width:22px;height:22px;line-height:22px;text-align:center;border-radius:50%;background:var(--accent);color:#fff;font-size:12px;font-weight:700}
+  .btn{border:none;border-radius:10px;padding:11px 16px;font-size:14px;font-weight:600;cursor:pointer;width:100%}
+  .btn-primary{background:var(--accent);color:#fff}
+  .drop{border:2px dashed var(--line);border-radius:12px;padding:26px 16px;text-align:center;cursor:pointer;transition:.15s;background:var(--card2)}
+  .drop:hover,.drop.over{border-color:var(--accent);background:#4f8cff10}
+  .drop .big{font-size:34px}
+  .drop .t{font-size:14px;font-weight:600;margin-top:8px}
+  .drop .s{font-size:12px;color:var(--sub);margin-top:4px}
+  .code{background:#0b0e13;border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;color:#b8c4d0;overflow-x:auto;white-space:pre;line-height:1.7}
+  .metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+  .metric{background:var(--card2);border-radius:12px;padding:14px 8px;text-align:center}
+  .metric .n{font-size:24px;font-weight:700}
+  .metric .l{font-size:11px;color:var(--sub);margin-top:3px}
+  .n.g{color:var(--ok)}.n.y{color:var(--warn)}.n.r{color:var(--bad)}.n.b{color:var(--accent)}
+  .repcard{display:flex;align-items:center;gap:12px;padding:12px 14px;background:var(--card2);border-radius:10px;margin-bottom:8px}
+  .repcard .idx{width:30px;height:30px;line-height:30px;text-align:center;border-radius:50%;background:var(--chip);font-weight:700;font-size:13px;flex-shrink:0}
+  .repcard .mid{flex:1}
+  .repcard .mid .top{font-size:13px;font-weight:600}
+  .repcard .mid .bot{font-size:11px;color:var(--sub);margin-top:2px}
+  .badge{font-size:11px;padding:3px 9px;border-radius:6px;font-weight:600;flex-shrink:0}
+  .badge.ok{background:#22c55e22;color:var(--ok)}
+  .badge.bad{background:#ef444422;color:var(--bad)}
+  .angbar{height:5px;background:var(--chip);border-radius:3px;overflow:hidden;margin-top:6px}
+  .angbar .f{height:100%;border-radius:3px}
+  .hint{background:var(--chip);border-radius:8px;padding:10px 12px;font-size:12px;color:var(--sub);margin-top:10px;line-height:1.7}
+  .muted{color:var(--sub);font-size:13px}
+  .pill{display:inline-block;background:var(--chip);border-radius:6px;padding:2px 8px;font-size:11px;color:var(--sub);margin-left:6px}
+  b.acc{color:var(--accent)}
+</style>
+</head>
+<body>
+<header>
+  <h1>🦵 深蹲动作识别 · 真实模型推理 Demo</h1>
+  <div class="sub">姿态估计(MediaPipe)+ 规则计数 · 结果来自后端真实推理,非模拟数据</div>
+</header>
+
+<div class="wrap">
+
+  <div class="card">
+    <h2><span class="step">1</span> 在本地跑一次后端推理</h2>
+    <div class="desc">前端不含推理逻辑;真实的次数/标准度由后端 <code>analyze.py</code> 算出并导出为 JSON。在 <code>backend</code> 目录执行:</div>
+    <div class="code">python3 analyze.py squat.mp4 --out result.json</div>
+    <div class="hint">跑完会在 backend 目录生成 <b>result.json</b>,里面是真实的模型推理结果。下一步把它拖进来。</div>
+  </div>
+
+  <div class="card">
+    <h2><span class="step">2</span> 载入推理结果</h2>
+    <div class="desc">把后端生成的 <code>result.json</code> 拖到下方,或点击选择文件。全程在浏览器本地读取,不上传任何服务器。</div>
+    <div class="drop" id="drop">
+      <div class="big">📄</div>
+      <div class="t">拖入 result.json,或点击选择</div>
+      <div class="s">也可直接把 analyze.py 打印的 JSON 粘贴进下方文本框</div>
+    </div>
+    <input type="file" id="file" accept=".json,application/json" style="display:none"/>
+    <textarea id="paste" placeholder="或在此粘贴 analyze.py 输出的 JSON…" style="width:100%;margin-top:12px;min-height:80px;background:#0b0e13;color:#b8c4d0;border:1px solid var(--line);border-radius:10px;padding:10px;font-family:ui-monospace,Menlo,monospace;font-size:12px"></textarea>
+    <button class="btn btn-primary" id="loadPaste" style="margin-top:10px">载入粘贴的 JSON</button>
+  </div>
+
+  <div class="card" id="resultCard" style="display:none">
+    <h2><span class="step">3</span> 识别结果</h2>
+    <div class="desc">以下全部来自真实模型推理:每一次深蹲的时间戳、最低点膝关节角度、是否标准。</div>
+    <div class="metrics">
+      <div class="metric"><div class="n b" id="mCount">–</div><div class="l">完成次数</div></div>
+      <div class="metric"><div class="n" id="mStd">–</div><div class="l">标准次数</div></div>
+      <div class="metric"><div class="n" id="mRate">–</div><div class="l">标准率</div></div>
+      <div class="metric"><div class="n" id="mDetect">–</div><div class="l">帧检出率</div></div>
+    </div>
+    <h2 style="margin-top:18px">每一次深蹲明细</h2>
+    <div id="reps"></div>
+    <div class="hint" id="meta"></div>
+  </div>
+
+  <div class="card">
+    <h2>💡 这个 Demo 想说明什么</h2>
+    <div class="desc" style="margin:0">
+      它不是"调一个大模型硬套",而是一条<b class="acc">专用视觉模型 + 规则引擎</b>的真实链路:<br>
+      ① 抽帧降算力 → ② 姿态估计模型(MediaPipe)逐帧出 33 个关键点 → ③ 用<b>髋-膝-踝三点角度 + 状态机</b>在代码里算次数和标准度 → ④ 输出带时间戳的结构化结果,可直接对接评测。<br><br>
+      为什么不用大模型?<b>精确计数、量化标准度这类任务,专用小模型比大模型更准、更可解释、还能本地跑不泄露隐私。</b>懂得为不同任务选不同方案,正是内容理解 PM 的核心能力。
+    </div>
+  </div>
+
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+
+function render(data){
+  if(!data || typeof data.count!=='number'){
+    alert('这不是有效的 analyze.py 结果 JSON(缺少 count 字段)'); return;
+  }
+  $('resultCard').style.display='block';
+  const rate=(data.standard_rate!=null?data.standard_rate:0);
+  const detect=(data.detect_rate!=null?data.detect_rate:0);
+  $('mCount').textContent=data.count;
+  $('mStd').textContent=(data.standard_count!=null?data.standard_count:'–');
+  $('mStd').className='n '+(rate>=0.8?'g':rate>=0.5?'y':'r');
+  $('mRate').textContent=Math.round(rate*100)+'%';
+  $('mRate').className='n '+(rate>=0.8?'g':rate>=0.5?'y':'r');
+  $('mDetect').textContent=Math.round(detect*100)+'%';
+  $('mDetect').className='n '+(detect>=0.9?'g':detect>=0.7?'y':'r');
+
+  const reps=data.reps||[];
+  if(!reps.length){
+    $('reps').innerHTML='<div class="muted">未检测到完整深蹲(可尝试调低 config.py 里的 SQUAT_KNEE_ANGLE_DOWN 阈值,或换一段更清晰的视频)。</div>';
+  }else{
+    // 膝角越小=蹲得越深;用 40°~120° 映射成进度条(越满代表越深)
+    const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+    $('reps').innerHTML=reps.map(r=>{
+      const ang=r.min_knee_angle;
+      const depth=Math.round((1-(clamp(ang,40,120)-40)/80)*100); // 40°→100%, 120°→0%
+      const barColor=r.is_standard?'var(--ok)':'var(--warn)';
+      return `<div class="repcard">
+        <div class="idx">${r.index}</div>
+        <div class="mid">
+          <div class="top">第 ${r.index} 次 <span class="pill">下蹲于 ${r.down_time}s</span></div>
+          <div class="bot">最低点膝角 ${ang}° · 蹲深度 ${depth}%</div>
+          <div class="angbar"><div class="f" style="width:${depth}%;background:${barColor}"></div></div>
+        </div>
+        <span class="badge ${r.is_standard?'ok':'bad'}">${r.is_standard?'✓ 标准':'✗ 不够深'}</span>
+      </div>`;
+    }).join('');
+  }
+
+  const m=data.video_meta||{};
+  $('meta').innerHTML=`视频元信息:源 ${m.src_fps||'?'}fps · 抽帧到 ${m.target_fps||'?'}fps · `
+    +`采样 ${m.sampled_frames||'?'} 帧 · 时长 ${m.duration_sec||'?'}s。`
+    +`<br>动作:${data.action||'squat'} · 结果由后端真实推理生成。`;
+  $('resultCard').scrollIntoView({behavior:'smooth'});
+}
+
+function tryParse(txt){
+  try{ return JSON.parse(txt); }catch(e){ alert('JSON 解析失败:'+e.message); return null; }
+}
+
+// 文件拖拽 / 选择
+const drop=$('drop');
+drop.addEventListener('click',()=>$('file').click());
+$('file').addEventListener('change',e=>{
+  const f=e.target.files[0]; if(!f)return;
+  const rd=new FileReader();
+  rd.onload=()=>{ const d=tryParse(rd.result); if(d) render(d); };
+  rd.readAsText(f);
+});
+['dragenter','dragover'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('over');}));
+['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove('over');}));
+drop.addEventListener('drop',e=>{
+  const f=e.dataTransfer.files[0]; if(!f)return;
+  const rd=new FileReader();
+  rd.onload=()=>{ const d=tryParse(rd.result); if(d) render(d); };
+  rd.readAsText(f);
+});
+// 粘贴 JSON
+$('loadPaste').addEventListener('click',()=>{
+  const txt=$('paste').value.trim();
+  if(!txt){ alert('请先粘贴 JSON'); return; }
+  const d=tryParse(txt); if(d) render(d);
+});
+</script>
+</body>
+</html>
