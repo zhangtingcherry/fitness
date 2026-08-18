@@ -1,0 +1,12 @@
+{
+  "action": "squat",
+  "count": 2,
+  "standard_count": 2,
+  "standard_rate": 1.0,
+  "reps": [
+    {"index": 1, "down_time": 2.0, "min_knee_angle": 46.4, "is_standard": true},
+    {"index": 2, "down_time": 5.07, "min_knee_angle": 74.5, "is_standard": true}
+  ],
+  "detect_rate": 1.0,
+  "video_meta": {"src_fps": 30.0, "target_fps": 6, "total_frames": 213, "duration_sec": 7.1, "sampled_frames": 43, "step": 5}
+}

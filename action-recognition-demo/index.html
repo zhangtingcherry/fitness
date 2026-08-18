@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
-<title>动作识别 · 效果评估 Demo</title>
+<title>深蹲动作识别 · 真实模型推理 Demo</title>
 <style>
   :root{--bg:#0e1116;--card:#161b22;--card2:#1c232d;--line:#2a323d;--txt:#e6edf3;--sub:#8b98a5;
     --accent:#4f8cff;--ok:#22c55e;--warn:#f59e0b;--bad:#ef4444;--chip:#212a36}
@@ -17,214 +17,162 @@
   .card h2{margin:0 0 6px;font-size:15px;display:flex;align-items:center;gap:8px}
   .card .desc{color:var(--sub);font-size:12px;margin-bottom:14px;line-height:1.6}
   .step{display:inline-block;width:22px;height:22px;line-height:22px;text-align:center;border-radius:50%;background:var(--accent);color:#fff;font-size:12px;font-weight:700}
-  .samples{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-  .sample{background:var(--card2);border:2px solid var(--line);border-radius:12px;padding:14px 10px;text-align:center;cursor:pointer;transition:.15s}
-  .sample:hover{border-color:var(--accent)}
-  .sample.sel{border-color:var(--accent);background:#4f8cff18}
-  .sample .em{font-size:32px}
-  .sample .nm{font-size:13px;font-weight:600;margin-top:6px}
-  .sample .gt{font-size:11px;color:var(--sub);margin-top:2px}
   .btn{border:none;border-radius:10px;padding:11px 16px;font-size:14px;font-weight:600;cursor:pointer;width:100%}
   .btn-primary{background:var(--accent);color:#fff}
-  .btn-primary:disabled{opacity:.4;cursor:not-allowed}
-  .result{margin-top:14px}
-  .tagrow{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;background:var(--card2);border-radius:10px;margin-bottom:8px}
-  .tagrow .k{font-size:13px;color:var(--sub)}
-  .tagrow .v{font-size:14px;font-weight:600}
-  .conf{font-size:12px;color:var(--accent);margin-left:8px}
-  .badge{font-size:11px;padding:2px 8px;border-radius:5px;margin-left:6px}
-  .badge.ok{background:#22c55e22;color:var(--ok)}
-  .badge.bad{background:#ef444422;color:var(--bad)}
+  .drop{border:2px dashed var(--line);border-radius:12px;padding:26px 16px;text-align:center;cursor:pointer;transition:.15s;background:var(--card2)}
+  .drop:hover,.drop.over{border-color:var(--accent);background:#4f8cff10}
+  .drop .big{font-size:34px}
+  .drop .t{font-size:14px;font-weight:600;margin-top:8px}
+  .drop .s{font-size:12px;color:var(--sub);margin-top:4px}
+  .code{background:#0b0e13;border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;color:#b8c4d0;overflow-x:auto;white-space:pre;line-height:1.7}
   .metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
   .metric{background:var(--card2);border-radius:12px;padding:14px 8px;text-align:center}
-  .metric .n{font-size:22px;font-weight:700}
+  .metric .n{font-size:24px;font-weight:700}
   .metric .l{font-size:11px;color:var(--sub);margin-top:3px}
-  .n.g{color:var(--ok)}.n.y{color:var(--warn)}.n.r{color:var(--bad)}
-  .cm{border-collapse:collapse;width:100%;font-size:12px;margin-top:6px}
-  .cm td,.cm th{border:1px solid var(--line);padding:6px 8px;text-align:center}
-  .cm th{background:var(--chip);color:var(--sub)}
-  .cm .diag{background:#22c55e22;font-weight:700;color:var(--ok)}
-  .cm .err{background:#ef444422;color:var(--bad);font-weight:700}
-  .blind{background:#ef444412;border:1px solid #ef444455;border-radius:10px;padding:12px;margin-top:10px;font-size:13px;line-height:1.7}
-  .muted{color:var(--sub);font-size:12px}
-  .progress{height:6px;background:var(--card2);border-radius:3px;overflow:hidden;margin-top:10px}
-  .progress .bar{height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--ok));transition:width .1s}
-  .hint{background:var(--chip);border-radius:8px;padding:8px 12px;font-size:12px;color:var(--sub);margin-top:10px;line-height:1.6}
+  .n.g{color:var(--ok)}.n.y{color:var(--warn)}.n.r{color:var(--bad)}.n.b{color:var(--accent)}
+  .repcard{display:flex;align-items:center;gap:12px;padding:12px 14px;background:var(--card2);border-radius:10px;margin-bottom:8px}
+  .repcard .idx{width:30px;height:30px;line-height:30px;text-align:center;border-radius:50%;background:var(--chip);font-weight:700;font-size:13px;flex-shrink:0}
+  .repcard .mid{flex:1}
+  .repcard .mid .top{font-size:13px;font-weight:600}
+  .repcard .mid .bot{font-size:11px;color:var(--sub);margin-top:2px}
+  .badge{font-size:11px;padding:3px 9px;border-radius:6px;font-weight:600;flex-shrink:0}
+  .badge.ok{background:#22c55e22;color:var(--ok)}
+  .badge.bad{background:#ef444422;color:var(--bad)}
+  .angbar{height:5px;background:var(--chip);border-radius:3px;overflow:hidden;margin-top:6px}
+  .angbar .f{height:100%;border-radius:3px}
+  .hint{background:var(--chip);border-radius:8px;padding:10px 12px;font-size:12px;color:var(--sub);margin-top:10px;line-height:1.7}
+  .muted{color:var(--sub);font-size:13px}
+  .pill{display:inline-block;background:var(--chip);border-radius:6px;padding:2px 8px;font-size:11px;color:var(--sub);margin-left:6px}
+  b.acc{color:var(--accent)}
 </style>
 </head>
 <body>
 <header>
-  <h1>🎬 训练动作多模态识别 · 效果评估 Demo</h1>
-  <div class="sub">演示原型 · 模拟「打标 → 评测 → 盲区发现」完整链路(非真实模型推理)</div>
+  <h1>🦵 深蹲动作识别 · 真实模型推理 Demo</h1>
+  <div class="sub">姿态估计(MediaPipe)+ 规则计数 · 结果来自后端真实推理,非模拟数据</div>
 </header>
 
 <div class="wrap">
 
   <div class="card">
-    <h2><span class="step">1</span> 选择一段训练视频(样本)</h2>
-    <div class="desc">真实场景为用户上传视频;此处用预置样本模拟。每个样本带有「人工标注真值(GT)」用于后续评测。</div>
-    <div class="samples" id="samples"></div>
+    <h2><span class="step">1</span> 在本地跑一次后端推理</h2>
+    <div class="desc">前端不含推理逻辑;真实的次数/标准度由后端 <code>analyze.py</code> 算出并导出为 JSON。在 <code>backend</code> 目录执行:</div>
+    <div class="code">python3 analyze.py squat.mp4 --out result.json</div>
+    <div class="hint">跑完会在 backend 目录生成 <b>result.json</b>,里面是真实的模型推理结果。下一步把它拖进来。</div>
   </div>
 
   <div class="card">
-    <h2><span class="step">2</span> 运行多模态识别</h2>
-    <div class="desc">模拟视觉模型识别动作类别、目标部位、完成次数与动作标准度,并输出置信度。</div>
-    <button class="btn btn-primary" id="runBtn" disabled>▶ 运行识别</button>
-    <div class="progress" id="prog" style="display:none"><div class="bar" id="progBar"></div></div>
-    <div class="result" id="tagResult"></div>
-  </div>
-
-  <div class="card">
-    <h2><span class="step">3</span> 效果评估看板</h2>
-    <div class="desc">累计所有已识别样本,自动对比人工标注,计算核心指标。这是产品的核心:让识别效果可量化、可迭代。</div>
-    <div class="metrics">
-      <div class="metric"><div class="n" id="mAcc">–</div><div class="l">动作分类准确率</div></div>
-      <div class="metric"><div class="n" id="mRecall">–</div><div class="l">计数召回率</div></div>
-      <div class="metric"><div class="n" id="mErr">–</div><div class="l">误判率</div></div>
-      <div class="metric"><div class="n" id="mCov">–</div><div class="l">已评测样本</div></div>
+    <h2><span class="step">2</span> 载入推理结果</h2>
+    <div class="desc">把后端生成的 <code>result.json</code> 拖到下方,或点击选择文件。全程在浏览器本地读取,不上传任何服务器。</div>
+    <div class="drop" id="drop">
+      <div class="big">📄</div>
+      <div class="t">拖入 result.json,或点击选择</div>
+      <div class="s">也可直接把 analyze.py 打印的 JSON 粘贴进下方文本框</div>
     </div>
-    <div class="hint">Go 标准:分类准确率 ≥ 90% · 计数召回率 ≥ 85% · 误判率 ≤ 5%</div>
+    <input type="file" id="file" accept=".json,application/json" style="display:none"/>
+    <textarea id="paste" placeholder="或在此粘贴 analyze.py 输出的 JSON…" style="width:100%;margin-top:12px;min-height:80px;background:#0b0e13;color:#b8c4d0;border:1px solid var(--line);border-radius:10px;padding:10px;font-family:ui-monospace,Menlo,monospace;font-size:12px"></textarea>
+    <button class="btn btn-primary" id="loadPaste" style="margin-top:10px">载入粘贴的 JSON</button>
+  </div>
 
-    <h2 style="margin-top:18px">混淆矩阵(动作分类)</h2>
-    <div id="cmBox"><div class="muted">运行识别后生成…</div></div>
-
-    <div id="blindBox"></div>
-    <button class="btn btn-primary" id="resetBtn" style="margin-top:14px;background:var(--chip)">重置评测数据</button>
+  <div class="card" id="resultCard" style="display:none">
+    <h2><span class="step">3</span> 识别结果</h2>
+    <div class="desc">以下全部来自真实模型推理:每一次深蹲的时间戳、最低点膝关节角度、是否标准。</div>
+    <div class="metrics">
+      <div class="metric"><div class="n b" id="mCount">–</div><div class="l">完成次数</div></div>
+      <div class="metric"><div class="n" id="mStd">–</div><div class="l">标准次数</div></div>
+      <div class="metric"><div class="n" id="mRate">–</div><div class="l">标准率</div></div>
+      <div class="metric"><div class="n" id="mDetect">–</div><div class="l">帧检出率</div></div>
+    </div>
+    <h2 style="margin-top:18px">每一次深蹲明细</h2>
+    <div id="reps"></div>
+    <div class="hint" id="meta"></div>
   </div>
 
   <div class="card">
     <h2>💡 这个 Demo 想说明什么</h2>
     <div class="desc" style="margin:0">
-      它模拟的不是"训一个模型",而是一个 <b>AI 产品经理的完整工作链路</b>:<br>
-      ① 定义标签体系(动作/部位/计数/标准度)→ ② 让模型打标并给置信度 → ③ 用人工标注做 ground truth 算准召/误判 → ④ 通过混淆矩阵发现"识别盲区"(哪些动作最容易被认错)→ ⑤ 指导下一步优化方向。<br>
-      对应岗位 JD:多模态内容理解、标签体系设计、AI 识别效果评估体系。
+      它不是"调一个大模型硬套",而是一条<b class="acc">专用视觉模型 + 规则引擎</b>的真实链路:<br>
+      ① 抽帧降算力 → ② 姿态估计模型(MediaPipe)逐帧出 33 个关键点 → ③ 用<b>髋-膝-踝三点角度 + 状态机</b>在代码里算次数和标准度 → ④ 输出带时间戳的结构化结果,可直接对接评测。<br><br>
+      为什么不用大模型?<b>精确计数、量化标准度这类任务,专用小模型比大模型更准、更可解释、还能本地跑不泄露隐私。</b>懂得为不同任务选不同方案,正是内容理解 PM 的核心能力。
     </div>
   </div>
 
 </div>
 
 <script>
-// 预置样本:name=动作真值, muscle=部位, repsGT=真实次数, quality=标准度真值
-const SAMPLES=[
-  {id:'s1',emoji:'🏋️',name:'卧推',muscle:'胸',repsGT:12,quality:'标准'},
-  {id:'s2',emoji:'🦵',name:'深蹲',muscle:'腿',repsGT:10,quality:'轻微代偿'},
-  {id:'s3',emoji:'💪',name:'弯举',muscle:'手臂',repsGT:15,quality:'标准'},
-  {id:'s4',emoji:'🔙',name:'硬拉',muscle:'背',repsGT:8,quality:'明显错误'},
-  {id:'s5',emoji:'🎯',name:'肩推',muscle:'肩',repsGT:12,quality:'标准'},
-  {id:'s6',emoji:'🔥',name:'平板支撑',muscle:'核心',repsGT:1,quality:'标准'},
-];
-// 动作全集(用于混淆矩阵 & 模拟误判)
-const CLASSES=['卧推','深蹲','弯举','硬拉','肩推','平板支撑'];
-// 模拟"模型易混淆对":硬拉常被误认成深蹲,肩推偶被误认成卧推
-const CONFUSE={'硬拉':'深蹲','肩推':'卧推'};
-
-let selected=null;
-// 评测累计数据:{pred, gt, repsPred, repsGT, qualityPred, qualityGT}
-let evalData=JSON.parse(localStorage.getItem('demo_eval')||'[]');
 const $=id=>document.getElementById(id);
-const save=()=>localStorage.setItem('demo_eval',JSON.stringify(evalData));
 
-function renderSamples(){
-  $('samples').innerHTML=SAMPLES.map(s=>
-    `<div class="sample ${selected===s.id?'sel':''}" data-id="${s.id}">
-      <div class="em">${s.emoji}</div><div class="nm">${s.name}</div>
-      <div class="gt">GT:${s.muscle} · ${s.repsGT===1?'时长类':s.repsGT+'次'}</div>
-    </div>`).join('');
-}
-$('samples').addEventListener('click',e=>{
-  const c=e.target.closest('.sample'); if(!c)return;
-  selected=c.dataset.id; renderSamples(); $('runBtn').disabled=false; $('tagResult').innerHTML='';
-});
-
-// 模拟推理:按概率产生识别结果(含可能误判)
-function infer(s){
-  // 分类:易混淆动作有 55% 概率被认错(演示盲区),其余 92% 正确
-  let predName=s.name;
-  const isConfuse=CONFUSE[s.name];
-  const r=Math.random();
-  if(isConfuse && r<0.55) predName=CONFUSE[s.name];
-  else if(!isConfuse && r<0.08) predName=CLASSES[Math.floor(Math.random()*CLASSES.length)];
-  // 计数:±1~2 误差
-  let repsPred=s.repsGT;
-  if(s.repsGT>1){ repsPred=s.repsGT + (Math.random()<0.3? (Math.random()<0.5?-1:1) : 0); }
-  // 标准度:80% 正确
-  const qOpts=['标准','轻微代偿','明显错误'];
-  let qPred=s.quality;
-  if(Math.random()<0.2) qPred=qOpts[Math.floor(Math.random()*3)];
-  const conf=(0.72+Math.random()*0.26).toFixed(2);
-  return {predName,repsPred,qPred,conf};
-}
-
-$('runBtn').addEventListener('click',()=>{
-  const s=SAMPLES.find(x=>x.id===selected); if(!s)return;
-  $('runBtn').disabled=true; $('prog').style.display='block';
-  let p=0; const t=setInterval(()=>{
-    p+=8; $('progBar').style.width=Math.min(p,100)+'%';
-    if(p>=100){clearInterval(t); $('prog').style.display='none'; $('runBtn').disabled=false; showResult(s);}
-  },40);
-});
-
-function showResult(s){
-  const out=infer(s);
-  const clsOk=out.predName===s.name;
-  const repsOk=Math.abs(out.repsPred-s.repsGT)<=(s.repsGT>1?1:0);
-  const qOk=out.qPred===s.quality;
-  $('tagResult').innerHTML=`
-    <div class="tagrow"><span class="k">动作类别</span><span class="v">${out.predName}<span class="conf">置信度 ${out.conf}</span>
-      <span class="badge ${clsOk?'ok':'bad'}">${clsOk?'✓ 与GT一致':'✗ 误判(GT:'+s.name+')'}</span></span></div>
-    <div class="tagrow"><span class="k">目标部位</span><span class="v">${s.muscle}<span class="badge ok">映射</span></span></div>
-    <div class="tagrow"><span class="k">完成次数</span><span class="v">${s.repsGT>1?out.repsPred+' 次':'时长类'}
-      ${s.repsGT>1?'<span class="badge '+(repsOk?'ok':'bad')+'">'+(repsOk?'✓':'✗ GT:'+s.repsGT)+'</span>':''}</span></div>
-    <div class="tagrow"><span class="k">动作标准度</span><span class="v">${out.qPred}
-      <span class="badge ${qOk?'ok':'bad'}">${qOk?'✓':'✗ GT:'+s.quality}</span></span></div>`;
-  // 累计评测
-  evalData.push({gt:s.name,pred:out.predName,repsGT:s.repsGT,repsPred:out.repsPred,isReps:s.repsGT>1});
-  save(); renderMetrics();
-}
-
-function renderMetrics(){
-  if(!evalData.length){
-    ['mAcc','mRecall','mErr','mCov'].forEach(i=>$(i).textContent='–');
-    $('cmBox').innerHTML='<div class="muted">运行识别后生成…</div>';
-    $('blindBox').innerHTML=''; return;
+function render(data){
+  if(!data || typeof data.count!=='number'){
+    alert('这不是有效的 analyze.py 结果 JSON(缺少 count 字段)'); return;
   }
-  const n=evalData.length;
-  const correct=evalData.filter(d=>d.pred===d.gt).length;
-  const acc=(correct/n*100);
-  const err=((n-correct)/n*100);
-  const repsRows=evalData.filter(d=>d.isReps);
-  const repsOkN=repsRows.filter(d=>Math.abs(d.repsPred-d.repsGT)<=1).length;
-  const recall=repsRows.length?(repsOkN/repsRows.length*100):100;
-  const color=(v,g,y)=>v>=g?'g':(v>=y?'y':'r');
-  $('mAcc').className='n '+color(acc,90,75); $('mAcc').textContent=acc.toFixed(0)+'%';
-  $('mRecall').className='n '+color(recall,85,70); $('mRecall').textContent=recall.toFixed(0)+'%';
-  $('mErr').className='n '+(err<=5?'g':(err<=15?'y':'r')); $('mErr').textContent=err.toFixed(0)+'%';
-  $('mCov').className='n'; $('mCov').textContent=n;
-  // 混淆矩阵
-  const mat={}; CLASSES.forEach(g=>{mat[g]={}; CLASSES.forEach(p=>mat[g][p]=0);});
-  evalData.forEach(d=>{ if(mat[d.gt]&&mat[d.gt][d.pred]!==undefined) mat[d.gt][d.pred]++; });
-  let html='<table class="cm"><tr><th>GT\\预测</th>'+CLASSES.map(c=>'<th>'+c+'</th>').join('')+'</tr>';
-  CLASSES.forEach(g=>{
-    html+='<tr><th>'+g+'</th>'+CLASSES.map(p=>{
-      const v=mat[g][p]; const cls=v===0?'':(g===p?'diag':'err');
-      return '<td class="'+cls+'">'+(v||'')+'</td>';
-    }).join('')+'</tr>';
-  });
-  html+='</table>';
-  $('cmBox').innerHTML=html;
-  // 盲区发现:找误判最多的 GT->pred
-  let worst=null;
-  CLASSES.forEach(g=>CLASSES.forEach(p=>{ if(g!==p&&mat[g][p]>0){ if(!worst||mat[g][p]>worst.c) worst={g,p,c:mat[g][p]}; }}));
-  if(worst){
-    $('blindBox').innerHTML=`<div class="blind">🔍 <b>识别盲区发现:</b>「${worst.g}」被误识别为「${worst.p}」共 ${worst.c} 次,是当前最大混淆点。<br>
-      <b>产品建议:</b>该动作起始姿态与「${worst.p}」相似,建议补充该动作的难例样本、增加起始帧/发力肌群的判别特征,并在下一轮评测中重点复核。</div>`;
+  $('resultCard').style.display='block';
+  const rate=(data.standard_rate!=null?data.standard_rate:0);
+  const detect=(data.detect_rate!=null?data.detect_rate:0);
+  $('mCount').textContent=data.count;
+  $('mStd').textContent=(data.standard_count!=null?data.standard_count:'–');
+  $('mStd').className='n '+(rate>=0.8?'g':rate>=0.5?'y':'r');
+  $('mRate').textContent=Math.round(rate*100)+'%';
+  $('mRate').className='n '+(rate>=0.8?'g':rate>=0.5?'y':'r');
+  $('mDetect').textContent=Math.round(detect*100)+'%';
+  $('mDetect').className='n '+(detect>=0.9?'g':detect>=0.7?'y':'r');
+
+  const reps=data.reps||[];
+  if(!reps.length){
+    $('reps').innerHTML='<div class="muted">未检测到完整深蹲(可尝试调低 config.py 里的 SQUAT_KNEE_ANGLE_DOWN 阈值,或换一段更清晰的视频)。</div>';
   }else{
-    $('blindBox').innerHTML='<div class="blind" style="background:#22c55e12;border-color:#22c55e55;color:#22c55e">✓ 暂未发现显著误判集中点,识别表现良好。</div>';
+    // 膝角越小=蹲得越深;用 40°~120° 映射成进度条(越满代表越深)
+    const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+    $('reps').innerHTML=reps.map(r=>{
+      const ang=r.min_knee_angle;
+      const depth=Math.round((1-(clamp(ang,40,120)-40)/80)*100); // 40°→100%, 120°→0%
+      const barColor=r.is_standard?'var(--ok)':'var(--warn)';
+      return `<div class="repcard">
+        <div class="idx">${r.index}</div>
+        <div class="mid">
+          <div class="top">第 ${r.index} 次 <span class="pill">下蹲于 ${r.down_time}s</span></div>
+          <div class="bot">最低点膝角 ${ang}° · 蹲深度 ${depth}%</div>
+          <div class="angbar"><div class="f" style="width:${depth}%;background:${barColor}"></div></div>
+        </div>
+        <span class="badge ${r.is_standard?'ok':'bad'}">${r.is_standard?'✓ 标准':'✗ 不够深'}</span>
+      </div>`;
+    }).join('');
   }
-}
-$('resetBtn').addEventListener('click',()=>{ if(confirm('清空评测累计数据?')){ evalData=[]; save(); renderMetrics(); }});
 
-renderSamples(); renderMetrics();
+  const m=data.video_meta||{};
+  $('meta').innerHTML=`视频元信息:源 ${m.src_fps||'?'}fps · 抽帧到 ${m.target_fps||'?'}fps · `
+    +`采样 ${m.sampled_frames||'?'} 帧 · 时长 ${m.duration_sec||'?'}s。`
+    +`<br>动作:${data.action||'squat'} · 结果由后端真实推理生成。`;
+  $('resultCard').scrollIntoView({behavior:'smooth'});
+}
+
+function tryParse(txt){
+  try{ return JSON.parse(txt); }catch(e){ alert('JSON 解析失败:'+e.message); return null; }
+}
+
+// 文件拖拽 / 选择
+const drop=$('drop');
+drop.addEventListener('click',()=>$('file').click());
+$('file').addEventListener('change',e=>{
+  const f=e.target.files[0]; if(!f)return;
+  const rd=new FileReader();
+  rd.onload=()=>{ const d=tryParse(rd.result); if(d) render(d); };
+  rd.readAsText(f);
+});
+['dragenter','dragover'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('over');}));
+['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove('over');}));
+drop.addEventListener('drop',e=>{
+  const f=e.dataTransfer.files[0]; if(!f)return;
+  const rd=new FileReader();
+  rd.onload=()=>{ const d=tryParse(rd.result); if(d) render(d); };
+  rd.readAsText(f);
+});
+// 粘贴 JSON
+$('loadPaste').addEventListener('click',()=>{
+  const txt=$('paste').value.trim();
+  if(!txt){ alert('请先粘贴 JSON'); return; }
+  const d=tryParse(txt); if(d) render(d);
+});
 </script>
 </body>
 </html>

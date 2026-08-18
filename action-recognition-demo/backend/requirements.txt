@@ -1,0 +1,5 @@
+# 姿态估计(轻量,CPU 友好)
+mediapipe>=0.10.9
+# 视频读取与图像处理
+opencv-python>=4.8.0
+numpy>=1.24.0
